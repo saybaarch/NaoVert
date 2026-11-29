@@ -15,7 +15,11 @@ export function cors(asal: string | null): Record<string, string> {
   const h: Record<string, string> = {
     Vary: "Origin",
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "authorization, content-type",
+    // `x-perangkat` ikut di sini. Tanpa itu peramban menolak permintaan yang
+    // membawa sidik perangkat, dan seluruh jalur token tampak "offline"
+    // padahal servernya sehat. Header ini sudah dipakai bridge.js sejak
+    // pencatatan perangkat ditambahkan.
+    "Access-Control-Allow-Headers": "authorization, content-type, x-perangkat",
     "Access-Control-Max-Age": "600",
   };
   if (asal && ASAL_APLIKASI.includes(asal)) {
