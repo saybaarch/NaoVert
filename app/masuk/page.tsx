@@ -15,6 +15,15 @@ const GALAT_DIKENAL: Record<string, string> = {
   "supabase-belum-diisi": "Server belum dikonfigurasi.",
 };
 
+/**
+ * Kegagalan PKCE dari Supabase datang sebagai kalimat panjang berbahasa
+ * Inggris yang menyebut `@supabase/ssr` dan "code verifier". Pengguna tidak
+ * bisa berbuat apa-apa dengan itu; yang perlu dia tahu hanya bahwa cookienya
+ * harus diizinkan, dan bahwa email tetap bisa dipakai.
+ */
+const PKCE_GAGAL =
+  "Masuk lewat Google gagal karena cookie sesi tidak tersimpan. Pastikan cookie situs ini diizinkan, lalu coba lagi. Sebagai alternatif, gunakan tautan email.";
+
 export default async function HalamanMasuk({
   searchParams,
 }: {
@@ -30,7 +39,9 @@ export default async function HalamanMasuk({
   // tidak merusak tata letak dan tidak membocorkan jejak internal.
   const pesanGalat =
     typeof galat === "string" && galat
-      ? GALAT_DIKENAL[galat] ?? galat.slice(0, 160)
+      ? /pkce code verifier/i.test(galat)
+        ? PKCE_GAGAL
+        : (GALAT_DIKENAL[galat] ?? galat.slice(0, 160))
       : null;
 
   return (

@@ -32,7 +32,7 @@ export async function GET(request: Request) {
     return NextResponse.redirect(new URL("/masuk?galat=kode-kosong", url.origin));
   }
 
-  const sb = await supabaseServer();
+  const sb = await supabaseServer({ tulisCookie: true });
   if (!sb) {
     return NextResponse.redirect(new URL("/masuk?galat=supabase-belum-diisi", url.origin));
   }

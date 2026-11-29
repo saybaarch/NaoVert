@@ -2,6 +2,7 @@ import "server-only";
 
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { OPSI_COOKIE } from "./opsi";
 
 /**
  * Klien Supabase untuk komponen server dan route handler.
@@ -13,8 +14,15 @@ import { cookies } from "next/headers";
  * dibaca di atas, `next build` akan gagal hanya karena kunci belum diisi, dan
  * build tanpa kredensial adalah keadaan yang sah (halaman /masuk menampilkan
  * pesan "belum dikonfigurasi").
+ *
+ * `tulisCookie` membedakan dua konteks yang memakai fungsi ini:
+ * - Route handler boleh menulis cookie, jadi galat penulisan dilempar ulang
+ *   supaya kegagalan verifier PKCE terlihat di log, bukan menyamar sebagai
+ *   "PKCE code verifier not found" di callback.
+ * - Server Component tidak boleh menulis cookie; galatnya ditelan karena
+ *   memang di luar kendali komponen.
  */
-export async function supabaseServer() {
+export async function supabaseServer(opsi?: { tulisCookie?: boolean }) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !anon) return null;
@@ -22,14 +30,18 @@ export async function supabaseServer() {
   const jar = await cookies();
 
   return createServerClient(url, anon, {
+    cookieOptions: OPSI_COOKIE,
     cookies: {
       getAll: () => jar.getAll(),
       setAll: (list: { name: string; value: string; options?: Record<string, unknown> }[]) => {
-        try {
-          for (const c of list) jar.set(c.name, c.value, c.options);
-        } catch {
-          // Dipanggil dari Server Component yang tidak boleh menulis cookie.
-          // Route handler dan middleware tetap bisa; abaikan di sini.
+        for (const c of list) {
+          try {
+            jar.set(c.name, c.value, c.options);
+          } catch (galat) {
+            if (opsi?.tulisCookie) throw galat;
+            // Dipanggil dari Server Component yang tidak boleh menulis cookie.
+            // Route handler dan middleware tetap bisa; abaikan di sini.
+          }
         }
       },
     },

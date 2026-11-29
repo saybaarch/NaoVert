@@ -18,9 +18,15 @@ import { apakahAdmin } from "@/lib/admin";
  */
 export default async function TautanAdmin() {
   const jar = await cookies();
-  if (!jar.getAll().some((c) => c.name.startsWith("sb-") && c.name.endsWith("-auth-token"))) {
-    return null;
-  }
+  // Nama cookie sesi ditentukan `OPSI_COOKIE.name` ("sb-auth"), bukan lagi
+  // `sb-<ref>-auth-token`. Memeriksa akhiran lama membuat tautan ini tidak
+  // pernah muncul walau pengunjung benar-benar sudah masuk. Yang dicari adalah
+  // cookie sesi itu sendiri; cookie turunannya (`-code-verifier`) sengaja tidak
+  // dihitung karena ada juga sebelum login selesai.
+  const punyaSesi = jar
+    .getAll()
+    .some((c) => c.name === "sb-auth" || c.name.startsWith("sb-auth."));
+  if (!punyaSesi) return null;
 
   const sb = await supabaseServer();
   if (!sb) return null;

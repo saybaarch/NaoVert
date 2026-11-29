@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import crypto from "node:crypto";
-import { supabaseAdmin } from "@/lib/supabase/server";
+import { supabaseAdmin, supabaseServer } from "@/lib/supabase/server";
 import { cors } from "@/lib/cors";
 
 /**
@@ -143,15 +143,10 @@ export async function GET(request: Request) {
   }
 
   // ---------------------------------------------------------- jalur cookie
-  const { createServerClient } = await import("@supabase/ssr");
-  const { cookies } = await import("next/headers");
-  const jar = await cookies();
-  const sb = createServerClient(url, anon, {
-    cookies: {
-      getAll: () => jar.getAll(),
-      setAll: () => {},
-    },
-  });
+  const sb = await supabaseServer({ tulisCookie: true });
+  if (!sb) {
+    return NextResponse.json({ error: { code: "NOT_CONFIGURED" } }, { status: 503, headers: cors(asal) });
+  }
 
   const {
     data: { user },
@@ -253,23 +248,13 @@ export async function POST(request: Request) {
   // ---------------------------------------------------------- jalur cookie
   // Sesi dibaca dengan klien ber-cookie, bukan dengan service role: `auth.uid()`
   // di dalam fungsi database bergantung pada JWT pengguna yang sebenarnya.
-  const { createServerClient } = await import("@supabase/ssr");
-  const { cookies } = await import("next/headers");
-  const jar = await cookies();
-  const sb = createServerClient(url, anon, {
-    cookies: {
-      getAll: () => jar.getAll(),
-      setAll: (list: { name: string; value: string; options?: Record<string, unknown> }[]) => {
-        for (const c of list) {
-          try {
-            jar.set(c.name, c.value, c.options);
-          } catch {
-            // Server Component tidak boleh menulis cookie; route handler bisa.
-          }
-        }
-      },
-    },
-  });
+  const sb = await supabaseServer({ tulisCookie: true });
+  if (!sb) {
+    return NextResponse.json(
+      { error: { code: "NOT_CONFIGURED", message: "Supabase belum dikonfigurasi." } },
+      { status: 503, headers: cors(asal) },
+    );
+  }
 
   const {
     data: { user },

@@ -22,7 +22,7 @@ function daftarAdmin(): string[] {
 }
 
 export async function POST(request: Request) {
-  const sb = await supabaseServer();
+  const sb = await supabaseServer({ tulisCookie: true });
   const admin = await supabaseAdmin();
   if (!sb || !admin) {
     return NextResponse.json(
