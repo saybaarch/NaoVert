@@ -10,6 +10,14 @@ type Props = {
   suspended: boolean;
 };
 
+/** Nama paket untuk pesan konfirmasi, sama dengan yang dipakai halaman akun. */
+const NAMA_PAKET: Record<string, string> = {
+  free: "Gratis",
+  monthly: "Bulanan",
+  yearly: "Tahunan",
+  lifetime: "Permanen",
+};
+
 /**
  * Tiga tindakan admin untuk satu akun.
  *
@@ -61,12 +69,19 @@ export default function AksiAkun({ profileId, email, plan, suspended }: Props) {
         className={`${dasar} bg-panel`}
         defaultValue={plan}
         disabled={sibuk !== null}
-        onChange={(e) => kirim("plan", { plan: e.target.value }, `Paket → ${e.target.value}`)}
+        onChange={(e) =>
+          kirim(
+            "plan",
+            { plan: e.target.value },
+            `Paket → ${NAMA_PAKET[e.target.value] ?? e.target.value}`,
+          )
+        }
         aria-label={`Paket untuk ${email}`}
       >
         <option value="free">Gratis</option>
         <option value="monthly">Bulanan</option>
         <option value="yearly">Tahunan</option>
+        <option value="lifetime">Permanen</option>
       </select>
 
       <button

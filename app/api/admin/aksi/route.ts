@@ -6,7 +6,8 @@ import { supabaseAdmin, supabaseServer } from "@/lib/supabase/server";
  *
  * Tiga aksi, semuanya menulis jejak ke `admin_audit` lewat fungsi
  * `catat_admin()` supaya tidak ada perubahan yang lolos tanpa catatan:
- *   - `plan`    : ubah paket + tanggal berakhir (billing manual)
+ *   - `plan`    : ubah paket + tanggal berakhir (billing manual). `lifetime`
+ *                 berarti permanen: `plan_until` selalu null.
  *   - `suspend` : tangguhkan atau buka
  *   - `revoke`  : cabut lisensi (kembali ke gratis)
  *
@@ -70,16 +71,28 @@ export async function POST(request: Request) {
 
   if (aksi === "plan") {
     const plan = String(body.plan || "");
-    if (!["free", "monthly", "yearly"].includes(plan)) {
+    if (!["free", "monthly", "yearly", "lifetime"].includes(plan)) {
       return NextResponse.json(
-        { error: { code: "VALIDATION_ERROR", message: "plan harus free, monthly, atau yearly." } },
+        {
+          error: {
+            code: "VALIDATION_ERROR",
+            message: "plan harus free, monthly, yearly, atau lifetime.",
+          },
+        },
         { status: 400 },
       );
     }
     // Tanggal berakhir dihitung di sini kalau tidak dikirim: bulanan 30 hari,
     // tahunan 365 hari. Admin boleh menimpanya untuk kasus khusus.
+    //
+    // `lifetime` selalu tanpa tanggal berakhir. Kalau ada planUntil yang ikut
+    // terkirim dari klien lama, nilainya dibuang: paket permanen yang punya
+    // tanggal berakhir akan berhenti jadi permanen pada tanggal itu, dan itu
+    // bukan yang dibeli client.
     let until: string | null = body.planUntil ?? null;
-    if (!until && plan !== "free") {
+    if (plan === "lifetime") {
+      until = null;
+    } else if (!until && plan !== "free") {
       const d = new Date();
       d.setDate(d.getDate() + (plan === "yearly" ? 365 : 30));
       until = d.toISOString();

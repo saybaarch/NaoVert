@@ -41,6 +41,8 @@
 @theme inline {
   --color-latar: var(--latar);
   --color-panel: var(--latar-panel);
+  --color-panel-2: var(--latar-panel-2);
+  --color-panel-3: var(--latar-panel-3);
   --color-timbul: var(--latar-timbul);
   --color-tinta: var(--tinta);
   --color-tinta-2: var(--tinta-2);
@@ -51,6 +53,7 @@
   --color-di-atas-tembaga: var(--di-atas-tembaga);
   --color-garis: var(--garis);
   --color-garis-2: var(--garis-2);
+  --color-sorot: var(--sorot);
 }
 
 @layer base {

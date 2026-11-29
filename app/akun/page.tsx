@@ -17,7 +17,11 @@ const NAMA_PAKET: Record<string, string> = {
   free: "Gratis",
   monthly: "Bulanan",
   yearly: "Tahunan",
+  lifetime: "Permanen",
 };
+
+/** Paket yang tidak punya tanggal berakhir. */
+const PERMANEN = "lifetime";
 
 export default async function HalamanAkun({
   searchParams,
@@ -85,13 +89,16 @@ export default async function HalamanAkun({
     { label: "Paket", isi: NAMA_PAKET[profil?.plan ?? "free"] ?? "Gratis" },
     {
       label: "Berlaku sampai",
-      isi: profil?.plan_until
-        ? new Date(profil.plan_until).toLocaleDateString("id-ID", {
-            day: "numeric",
-            month: "long",
-            year: "numeric",
-          })
-        : "—",
+      isi:
+        profil?.plan === PERMANEN
+          ? "Selamanya"
+          : profil?.plan_until
+            ? new Date(profil.plan_until).toLocaleDateString("id-ID", {
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+              })
+            : "—",
     },
     {
       label: "Kuota hari ini",
