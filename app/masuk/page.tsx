@@ -58,7 +58,7 @@ export default async function HalamanMasuk({
             </p>
           ) : null}
 
-          <TombolMasuk kode={kodeAplikasi} />
+          <TombolMasuk kode={kodeAplikasi} adaGalat={Boolean(pesanGalat)} />
 
           <div className="mt-10 space-y-4 border-t border-garis pt-8 text-[13.5px] leading-relaxed text-tinta-2">
             <p>

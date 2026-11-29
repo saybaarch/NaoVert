@@ -20,11 +20,13 @@ export default function AksiAkun({ profileId, email, plan, suspended }: Props) {
   const router = useRouter();
   const [sibuk, setSibuk] = useState<string | null>(null);
   const [pesan, setPesan] = useState<string | null>(null);
+  const [gagal, setGagal] = useState(false);
   const [, mulai] = useTransition();
 
   async function kirim(aksi: string, isi: Record<string, unknown>, label: string) {
     setSibuk(label);
     setPesan(null);
+    setGagal(false);
     try {
       const r = await fetch("/api/admin/aksi", {
         method: "POST",
@@ -33,14 +35,17 @@ export default function AksiAkun({ profileId, email, plan, suspended }: Props) {
       });
       const j = await r.json();
       if (!r.ok) {
+        setGagal(true);
         setPesan(j?.error?.message || "Gagal.");
       } else if (j.peringatan) {
+        setGagal(true);
         setPesan(j.peringatan);
       } else {
         setPesan(`${label} tersimpan.`);
         mulai(() => router.refresh());
       }
     } catch (e) {
+      setGagal(true);
       setPesan(String((e as Error).message || e));
     } finally {
       setSibuk(null);
@@ -52,6 +57,7 @@ export default function AksiAkun({ profileId, email, plan, suspended }: Props) {
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       <select
+        key={plan}
         className={`${dasar} bg-panel`}
         defaultValue={plan}
         disabled={sibuk !== null}
@@ -92,7 +98,10 @@ export default function AksiAkun({ profileId, email, plan, suspended }: Props) {
       </button>
 
       {pesan ? (
-        <span className="text-[11px] text-tinta-3" role="status">
+        <span
+          className={`text-[11px] ${gagal ? "text-tembaga" : "text-tinta-3"}`}
+          role={gagal ? "alert" : "status"}
+        >
           {pesan}
         </span>
       ) : null}

@@ -47,3 +47,6 @@ Thumbs.db
 # Pesanan QRIS publik (berisi payload dan token transaksi).
 .pesanan.json
 supabase/.temp/
+
+# Kredensial OAuth Google. Jangan pernah masuk repositori.
+client_secret_*.json

@@ -1,19 +1,23 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { supabaseAdmin, supabaseServer } from "@/lib/supabase/server";
+import { apakahAdmin } from "@/lib/admin";
 import AksiAkun from "@/components/aksi-akun";
+import SaringAkun, { type BarisAkun } from "@/components/saring-akun";
 
 export const metadata: Metadata = {
   title: "Panel admin",
   robots: { index: false, follow: false },
 };
 
-/** Hanya email di ADMIN_EMAILS yang boleh masuk. Dipisah koma. */
-function daftarAdmin(): string[] {
-  return (process.env.ADMIN_EMAILS || "")
-    .split(",")
-    .map((s) => s.trim().toLowerCase())
-    .filter(Boolean);
+/** Angka ringkasan yang benar benar dipakai admin saat membuka halaman ini. */
+function Ringkasan({ label, nilai }: { label: string; nilai: number }) {
+  return (
+    <div className="rounded-xl border border-garis px-4 py-3">
+      <p className="font-angka text-[20px] font-medium tabular-nums text-tinta">{nilai}</p>
+      <p className="mt-0.5 text-[11.5px] text-tinta-3">{label}</p>
+    </div>
+  );
 }
 
 export default async function HalamanAdmin() {
@@ -38,8 +42,7 @@ export default async function HalamanAdmin() {
   } = await sb.auth.getUser();
   if (!user) redirect("/masuk");
 
-  const diizinkan = daftarAdmin();
-  if (!user.email || !diizinkan.includes(user.email.toLowerCase())) {
+  if (!apakahAdmin(user.email)) {
     // notFound(), bukan 403: halaman admin tidak mengumumkan keberadaannya.
     notFound();
   }
@@ -68,10 +71,48 @@ export default async function HalamanAdmin() {
     .select("profile_id, fingerprint, last_seen");
 
   const pakaiMap = new Map((pakai ?? []).map((p) => [p.profile_id, p.files_converted]));
-  const devMap = new Map<string, number>();
+  const devMap = new Map<string, string[]>();
   for (const d of perangkat ?? []) {
-    devMap.set(d.profile_id, (devMap.get(d.profile_id) ?? 0) + 1);
+    const daftar = devMap.get(d.profile_id) ?? [];
+    daftar.push(d.fingerprint);
+    devMap.set(d.profile_id, daftar);
   }
+
+  const sekarang = new Date();
+  const premiumAktif = (profil ?? []).filter(
+    (p) => p.plan !== "free" && (!p.plan_until || new Date(p.plan_until) > sekarang),
+  ).length;
+  const ditangguhkan = (profil ?? []).filter((p) => p.suspended).length;
+  const konversiHariIni = (pakai ?? []).reduce(
+    (n, p) => n + (p.files_converted ?? 0),
+    0,
+  );
+
+  // Satu sumber data: baris tabel dibentuk di sini, dipakai untuk ringkasan dan
+  // untuk pencarian di komponen klien.
+  const baris: BarisAkun[] = (profil ?? []).map((p) => {
+    const sidik = devMap.get(p.id) ?? [];
+    return {
+      id: p.id,
+      email: p.email || "",
+      plan: p.plan,
+      planUntil: p.plan_until,
+      terpakai: pakaiMap.get(p.id) ?? 0,
+      perangkat: sidik.length,
+      perangkatLabel: sidik.length
+        ? sidik.slice(0, 3).map((f) => f.slice(0, 8)).join(", ") + (sidik.length > 3 ? "…" : "")
+        : "",
+      suspended: p.suspended,
+      aksi: (
+        <AksiAkun
+          profileId={p.id}
+          email={p.email || "—"}
+          plan={p.plan}
+          suspended={p.suspended}
+        />
+      ),
+    };
+  });
 
   return (
     <main className="wadah py-16">
@@ -90,58 +131,13 @@ export default async function HalamanAdmin() {
         </p>
       ) : null}
 
-      <div className="mt-8 overflow-x-auto">
-        <table className="w-full border-collapse text-left text-[13px]">
-          <thead>
-            <tr className="border-b border-garis text-[11px] uppercase tracking-[0.1em] text-tinta-3">
-              <th className="py-3 pr-4 font-semibold">Email</th>
-              <th className="py-3 pr-4 font-semibold">Paket</th>
-              <th className="py-3 pr-4 font-semibold">Berlaku</th>
-              <th className="py-3 pr-4 font-semibold">Hari ini</th>
-              <th className="py-3 pr-4 font-semibold">Perangkat</th>
-              <th className="py-3 pr-4 font-semibold">Status</th>
-              <th className="py-3 font-semibold">Aksi</th>
-            </tr>
-          </thead>
-          <tbody>
-            {(profil ?? []).map((p) => (
-              <tr key={p.id} className="border-b border-garis/60">
-                <td className="py-3 pr-4">{p.email || "—"}</td>
-                <td className="py-3 pr-4">{p.plan}</td>
-                <td className="py-3 pr-4">
-                  {p.plan_until
-                    ? new Date(p.plan_until).toLocaleDateString("id-ID")
-                    : "—"}
-                </td>
-                <td className="py-3 pr-4">{pakaiMap.get(p.id) ?? 0}/5</td>
-                <td className="py-3 pr-4">{devMap.get(p.id) ?? 0}</td>
-                <td className="py-3 pr-4">
-                  {p.suspended ? (
-                    <span className="text-tembaga">ditangguhkan</span>
-                  ) : (
-                    <span className="text-tinta-3">aktif</span>
-                  )}
-                </td>
-                <td className="py-3">
-                  <AksiAkun
-                    profileId={p.id}
-                    email={p.email || "—"}
-                    plan={p.plan}
-                    suspended={p.suspended}
-                  />
-                </td>
-              </tr>
-            ))}
-            {!profil?.length ? (
-              <tr>
-                <td colSpan={7} className="py-10 text-center text-tinta-3">
-                  Belum ada akun.
-                </td>
-              </tr>
-            ) : null}
-          </tbody>
-        </table>
+      <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <Ringkasan label="Premium aktif" nilai={premiumAktif} />
+        <Ringkasan label="Ditangguhkan" nilai={ditangguhkan} />
+        <Ringkasan label="Konversi hari ini" nilai={konversiHariIni} />
       </div>
+
+      <SaringAkun baris={baris} />
     </main>
   );
 }

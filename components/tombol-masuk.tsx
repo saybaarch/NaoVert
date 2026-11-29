@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { supabaseBrowser, supabaseSiap } from "@/lib/supabase/browser";
 
 /**
@@ -10,14 +10,30 @@ import { supabaseBrowser, supabaseSiap } from "@/lib/supabase/browser";
  * provider email yang selalu aktif. Google hanya dirender bila operator sudah
  * mengisi kredensialnya di Supabase dan menyalakan `NEXT_PUBLIC_GOOGLE_AKTIF=1`,
  * jadi tidak ada tombol yang pasti gagal.
+ *
+ * Google ditaruh di atas form email: satu klik dibanding menunggu surel.
  */
 const GOOGLE_AKTIF = process.env.NEXT_PUBLIC_GOOGLE_AKTIF === "1";
 
-export default function TombolMasuk({ kode }: { kode?: string }) {
+/**
+ * Masa berlaku tautan. Supabase memakai 3600 detik sebagai bawaan, dan proyek
+ * ini tidak punya supabase/config.toml untuk menimpanya. Kalau nilainya diubah
+ * di dashboard Supabase, ubah angka ini juga.
+ */
+const MENIT_BERLAKU = 60;
+
+export default function TombolMasuk({
+  kode,
+  adaGalat = false,
+}: {
+  kode?: string;
+  adaGalat?: boolean;
+}) {
   const [sibuk, setSibuk] = useState<"email" | "google" | null>(null);
   const [email, setEmail] = useState("");
   const [galat, setGalat] = useState<string | null>(null);
   const [terkirim, setTerkirim] = useState<string | null>(null);
+  const isianEmail = useRef<HTMLInputElement>(null);
 
   if (!supabaseSiap) {
     return (
@@ -114,6 +130,28 @@ export default function TombolMasuk({ kode }: { kode?: string }) {
 
   return (
     <div className="space-y-6">
+      {GOOGLE_AKTIF ? (
+        <div className="space-y-4">
+          <button
+            type="button"
+            className="tombol tombol-garis w-full"
+            onClick={masukGoogle}
+            disabled={sibuk !== null}
+          >
+            {sibuk === "google" ? "Membuka Google…" : "Masuk dengan Google"}
+          </button>
+          <p className="flex items-center gap-3 text-[11.5px] uppercase tracking-[0.12em] text-tinta-3">
+            <span className="h-px flex-1 bg-garis" aria-hidden="true" />
+            atau
+            <span className="h-px flex-1 bg-garis" aria-hidden="true" />
+          </p>
+        </div>
+      ) : (
+        <p className="text-[12px] leading-relaxed text-tinta-3">
+          Masuk dengan Google belum tersedia.
+        </p>
+      )}
+
       <form onSubmit={kirimTautan} className="space-y-3">
         <label
           htmlFor="email-masuk"
@@ -123,6 +161,7 @@ export default function TombolMasuk({ kode }: { kode?: string }) {
         </label>
         <input
           id="email-masuk"
+          ref={isianEmail}
           type="email"
           inputMode="email"
           autoComplete="email"
@@ -144,10 +183,20 @@ export default function TombolMasuk({ kode }: { kode?: string }) {
         </p>
       </form>
 
+      {adaGalat ? (
+        <button
+          type="button"
+          className="tombol tombol-garis w-full"
+          onClick={() => isianEmail.current?.focus()}
+        >
+          Kirim tautan baru
+        </button>
+      ) : null}
+
       {terkirim ? (
         <p role="status" className="text-[13px] leading-relaxed text-tinta-2">
           Tautan masuk sudah dikirim ke {terkirim}. Periksa kotak masuk dan folder
-          spam.
+          spam. Tautan berlaku {MENIT_BERLAKU} menit dan hanya bisa dipakai sekali.
         </p>
       ) : null}
 
@@ -156,21 +205,6 @@ export default function TombolMasuk({ kode }: { kode?: string }) {
           {galat}
         </p>
       ) : null}
-
-      {GOOGLE_AKTIF ? (
-        <button
-          type="button"
-          className="tombol tombol-garis w-full"
-          onClick={masukGoogle}
-          disabled={sibuk !== null}
-        >
-          {sibuk === "google" ? "Membuka Google…" : "Masuk dengan Google"}
-        </button>
-      ) : (
-        <p className="text-[12px] leading-relaxed text-tinta-3">
-          Masuk dengan Google belum tersedia.
-        </p>
-      )}
     </div>
   );
 }

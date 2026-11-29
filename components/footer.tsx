@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { situs } from "@/lib/data";
 import { Tanda } from "@/components/ikon";
+import TautanAdmin from "@/components/tautan-admin";
 
 /*
  * Kaki halaman.
@@ -73,6 +74,7 @@ export default function Footer() {
                       </Link>
                     </li>
                   ))}
+                  {k.judul === "Sumber daya" ? <TautanAdmin /> : null}
                 </ul>
               </div>
             ))}

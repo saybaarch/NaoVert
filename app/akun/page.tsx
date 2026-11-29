@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import KepalaHalaman from "@/components/kepala-halaman";
 import { supabaseServer } from "@/lib/supabase/server";
+import { apakahAdmin } from "@/lib/admin";
 import { rupiah } from "@/lib/harga";
 
 export const metadata: Metadata = {
@@ -49,7 +50,7 @@ export default async function HalamanAkun({
   // baris milik pengguna yang sedang masuk.
   const { data: profil } = await sb
     .from("profiles")
-    .select("email, plan, plan_until, suspended, suspended_reason, is_first_account, created_at")
+    .select("id, email, plan, plan_until, suspended, suspended_reason, is_first_account, created_at")
     .eq("id", user.id)
     .maybeSingle();
 
@@ -69,7 +70,9 @@ export default async function HalamanAkun({
   const terpakai = pakai?.files_converted ?? 0;
   const premium =
     profil && profil.plan !== "free" && (!profil.plan_until || new Date(profil.plan_until) > new Date());
-  const sisa = premium ? null : Math.max(0, 5 - terpakai);
+  // Akun turunan perangkat yang sudah terdaftar tidak dapat jatah gratis.
+  const kuotaBerlaku = !premium && profil?.is_first_account !== false;
+  const sisa = kuotaBerlaku ? Math.max(0, 5 - terpakai) : null;
 
   const penyedia = user.app_metadata?.provider as string | undefined;
 
@@ -92,7 +95,11 @@ export default async function HalamanAkun({
     },
     {
       label: "Kuota hari ini",
-      isi: premium ? "Tanpa batas" : `${terpakai} dari 5 berkas terpakai`,
+      isi: premium
+        ? "Tanpa batas"
+        : kuotaBerlaku
+          ? `${terpakai} dari 5 berkas terpakai`
+          : "Tidak berlaku",
     },
   ];
 
@@ -122,9 +129,27 @@ export default async function HalamanAkun({
           ) : null}
 
           {profil?.suspended ? (
-            <p className="mb-8 rounded-2xl border border-tembaga/40 bg-sorot px-5 py-4 text-[13px] leading-relaxed text-tinta-2">
-              <b className="text-tinta">Akun ditangguhkan.</b>{" "}
-              {profil.suspended_reason || "Hubungi kami untuk membukanya kembali."}
+            <div className="mb-8 rounded-2xl border border-tembaga/40 bg-sorot px-5 py-4">
+              <p className="text-[13px] leading-relaxed text-tinta-2">
+                <b className="text-tinta">Akun ditangguhkan.</b>{" "}
+                {profil.suspended_reason || "Hubungi kami untuk membukanya kembali."}
+              </p>
+              <a
+                href={`mailto:sayba.arch@gmail.com?subject=${encodeURIComponent(
+                  `Buka suspend akun NaoVert ${profil.id}`,
+                )}`}
+                className="tombol tombol-garis mt-4"
+              >
+                Hubungi dukungan
+              </a>
+            </div>
+          ) : null}
+
+          {profil && !profil.is_first_account ? (
+            <p className="mb-8 rounded-2xl border border-garis px-5 py-4 text-[13px] leading-relaxed text-tinta-2">
+              <b className="text-tinta">Kuota gratis tidak berlaku.</b> Akun ini
+              dibuat dari perangkat yang sudah punya akun NaoVert, jadi jatah
+              gratis 5 berkas per hari tidak berlaku.
             </p>
           ) : null}
 
@@ -154,6 +179,11 @@ export default async function HalamanAkun({
             <a href="/keluar" className="tombol tombol-garis">
               Keluar
             </a>
+            {apakahAdmin(profil?.email || user.email) ? (
+              <Link href="/admin" className="tombol tombol-garis">
+                Kelola akun di panel admin
+              </Link>
+            ) : null}
           </div>
 
           <p className="mt-10 border-t border-garis pt-6 text-[12.5px] leading-relaxed text-tinta-3">
