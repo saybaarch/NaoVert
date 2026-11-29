@@ -50,3 +50,7 @@ supabase/.temp/
 
 # Kredensial OAuth Google. Jangan pernah masuk repositori.
 client_secret_*.json
+
+# Kredensial OAuth Google (client_secret). Jangan pernah masuk repositori.
+secret.json
+client_secret_*.json
