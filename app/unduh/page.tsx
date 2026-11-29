@@ -5,6 +5,10 @@ import Muncul from "@/components/muncul";
 import Ikon from "@/components/ikon";
 import { situs } from "@/lib/data";
 
+// Satu tempat untuk nama berkas pemasang. Kalau versi naik, ubah di sini dan
+// ganti berkas di public/unduh.
+const pemasang = `/unduh/NaoVert_${situs.versi}_x64-setup.exe`;
+
 export const metadata: Metadata = {
   title: "Unduh",
   description: `Unduh NaoVert ${situs.versi} untuk Windows 10 dan 11, 64 bit. Pilih paket lisensi bulanan atau tahunan.`,
@@ -46,13 +50,13 @@ export default function HalamanUnduh() {
         penjelas={`NaoVert ${situs.versi} untuk ${situs.sistem}. Tersedia dalam paket bulanan dan tahunan, dengan konversi lokal tanpa batas jumlah berkas.`}
       >
         <div className="flex flex-wrap gap-3">
-          {/* Berkas pemasang belum dipublikasikan, jadi tombolnya sengaja
-              tidak menautkan ke alamat yang belum ada. Tautan yang berakhir
-              di halaman kosong lebih buruk daripada tombol yang jujur. */}
-          <button type="button" className="tombol" disabled>
+          {/* Berkas pemasang 1.0.0 sudah terbit di public/unduh. Tombol ini
+              menautkan ke berkas nyata; kalau berkasnya hilang dari build,
+              tautan akan 404 dan itu terlihat, bukan disembunyikan. */}
+          <a className="tombol" href={pemasang} download>
             <Ikon nama="unduh" ukuran={18} />
             Unduh pemasang
-          </button>
+          </a>
           <Link href="/harga" className="tombol tombol-garis">
             Lihat paket lisensi
             <Ikon nama="panah" ukuran={17} />
@@ -62,9 +66,10 @@ export default function HalamanUnduh() {
 
       <div className="wadah pb-24">
         <p className="mb-10 rounded-2xl border border-tembaga/30 bg-sorot px-5 py-4 text-[13px] leading-relaxed text-tinta-2">
-          <b className="text-tinta">Berkas pemasang belum tersedia.</b> Situs ini
-          sedang disusun ulang. Tombol unduh akan aktif setelah berkas rilis
-          pertama dan alur aktivasi paket dipublikasikan.
+          <b className="text-tinta">Pemasang {situs.versi} sudah tersedia.</b>{" "}
+          Ukuran berkas sekitar 78 MB dan seluruh mesin konversi sudah di
+          dalamnya. Aplikasi bisa dipakai tanpa akun dengan 5 berkas per hari;
+          paket bulanan membuka batas itu.
         </p>
         <div className="grid gap-4 md:grid-cols-3">
           {isi.map((b, i) => (

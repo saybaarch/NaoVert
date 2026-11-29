@@ -67,6 +67,11 @@ Variabel ini dipakai untuk alamat kanonis halaman, `sitemap.xml`, dan
 komponen klien, dan kalau hanya tersedia di server hasil render server dan
 klien bisa berbeda. Alamat situs bukan rahasia, jadi tidak masalah terbaca.
 
+Cadangan di `lib/data.ts` adalah pasangan `SITUS_URL` pada `rust/src/situs.rs`
+aplikasi desktop: keduanya harus alamat yang sama, dan
+[`docs/KONFIGURASI-BERSAMA.md`](docs/KONFIGURASI-BERSAMA.md) mencatat cara
+memeriksanya (`scripts/cek-situs-sama.ps1` di repo aplikasi).
+
 ## Pengujian
 
 Alat uji memakai Chromium sungguhan, jadi hasilnya bukan perkiraan.

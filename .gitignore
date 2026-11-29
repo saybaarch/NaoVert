@@ -46,3 +46,4 @@ Thumbs.db
 
 # Pesanan QRIS publik (berisi payload dan token transaksi).
 .pesanan.json
+supabase/.temp/

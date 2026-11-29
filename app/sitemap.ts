@@ -14,6 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/unduh",
     "/panduan",
     "/tentang",
+    "/privasi",
   ];
 
   return halaman.map((h) => ({

@@ -32,6 +32,7 @@ const kolom = [
     tautan: [
       { label: "Panduan", href: "/panduan" },
       { label: "Tentang", href: "/tentang" },
+      { label: "Privasi", href: "/privasi" },
     ],
   },
 ];
@@ -52,7 +53,7 @@ export default function Footer() {
               Utilitas konversi berkas desktop untuk Windows. Seluruh proses
               berjalan luring, tanpa unggahan dan tanpa antrean server.
             </p>
-            <p className="mt-5 text-[11.5px] text-[#f5f2ec]/45">
+            <p className="mt-5 text-[11.5px] text-[#f5f2ec]/60">
               Versi {situs.versi}, {situs.sistem}
             </p>
           </div>

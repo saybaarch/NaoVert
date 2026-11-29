@@ -27,7 +27,7 @@ export default function AngkaHitung({
 }) {
   const teks = String(nilai);
   const { ref, inView } = useInView<HTMLSpanElement>();
-  const [tampil, setTampil] = useState<string>("0");
+  const [tampil, setTampil] = useState<string>(teks);
   const sudah = useRef(false);
 
   // Angka sasaran dan bagian yang bukan angka dipisahkan sekali.
@@ -48,6 +48,9 @@ export default function AngkaHitung({
     }
 
     sudah.current = true;
+    // Angka penuh sudah ada di DOM sejak render pertama; hitungan dimulai dari
+    // nol hanya ketika bagian ini benar-benar masuk layar.
+    setTampil("0");
     const mulai = performance.now();
 
     const langkah = (kini: number) => {
@@ -61,19 +64,13 @@ export default function AngkaHitung({
     requestAnimationFrame(langkah);
   }, [inView, teks, sasaran, durasi, cocok]);
 
-  // Sebelum terlihat, angkanya sudah ditulis penuh di DOM supaya mesin pencari
-  // dan pembaca layar membaca nilai yang benar, bukan nol.
+  // Nilai sasaran ditulis apa adanya di DOM. Sebelum skrip sempat jalan,
+  // mesin pencari dan pembaca layar tetap membaca angka yang benar, bukan nol.
   return (
-    <span
-      ref={ref}
-      className={cn("hitung-angka", className)}
-      aria-label={teks}
-    >
-      <span aria-hidden="true">
-        {depan}
-        {sudah.current ? tampil : "0"}
-        {belakang}
-      </span>
+    <span ref={ref} className={cn("hitung-angka", className)}>
+      {depan}
+      {tampil}
+      {belakang}
     </span>
   );
 }

@@ -22,6 +22,12 @@ import formatData from "@/data/format.json";
  * Memakai awalan NEXT_PUBLIC_ karena objek ini juga dipakai komponen klien.
  * Kalau hanya tersedia di server, hasil render server dan klien bisa berbeda
  * dan React akan mengeluh saat hidrasi. Alamat situs bukan rahasia.
+ *
+ * Cadangan di baris terakhir berkas ini adalah pasangan dari `SITUS_URL` pada
+ * `rust/src/situs.rs` aplikasi. Keduanya harus alamat yang sama, dan
+ * `scripts/cek-situs-sama.ps1` (di repo aplikasi) membandingkannya lalu keluar
+ * dengan kode 1 kalau berbeda. Catatan lengkapnya ada di
+ * `docs/KONFIGURASI-BERSAMA.md`.
  */
 const alamatSitus =
   process.env.NEXT_PUBLIC_SITUS_URL?.replace(/\/+$/, "") || "https://naovert.sayba.id";
@@ -29,10 +35,15 @@ const alamatSitus =
 export const situs = {
   nama: "NaoVert",
   pembuat: "Sayba Arc",
+  // Alamat studio, bukan alamat produk. Aplikasi menyimpannya sebagai
+  // `STUDIO_URL` di `rust/src/situs.rs` dan menampilkannya sebagai tautan
+  // "From Sayba Arc".
   pembuatUrl: "https://sayba.id",
   url: alamatSitus,
   keterangan:
     "NaoVert mengubah gambar, dokumen, PDF, video, audio, data, e-book, arsip, font, vektor, CAD, dan subtitle di satu aplikasi Windows. Seluruh mesin konversi sudah ikut terpasang.",
+  // Dibaca dari rust/tauri.conf.json aplikasi. Halaman unduh dan footer
+  // menampilkan angka ini, jadi versi situs tidak boleh tertinggal dari biner.
   versi: "1.0.0",
   sistem: "Windows 10 dan 11, 64 bit",
 } as const;
@@ -89,12 +100,21 @@ export const jumlahTujuan = data.ringkasan.targetKeluar;
 export const daftarFormatKeluar: string[] = data.formatKeluar;
 
 /**
- * Nama mesin unik yang benar benar ikut terpasang.
+ * Nama mesin yang menjadi pelaku utama konversi.
  *
- * Hanya kolom `mesin` yang dihitung, bukan `mesinCadangan`. Data mencatat
- * LibreOffice sebagai cadangan untuk Dokumen dan E-Book, padahal LibreOffice
- * tidak ikut terpasang. Kalau cadangan ikut dihitung, angka di halaman akan
- * menjanjikan mesin yang tidak ada.
+ * Hanya kolom `mesin` yang dihitung, bukan `mesinCadangan`. Di ui/registry.json
+ * aplikasi ada lima entri mesin: NaoVert Core, Pandoc, FFmpeg, ImageMagick, dan
+ * Ghostscript. Empat yang pertama pernah menjadi mesin utama sebuah keluarga;
+ * Ghostscript selalu tercatat sebagai mesin cadangan (Gambar memakai
+ * ImageMagick sebagai cadangan, sementara PDF, Dokumen, E-book, Spreadsheet,
+ * Vektor, dan CAD memakainya sebagai cadangan) sehingga tidak ikut dihitung.
+ * Empat angka ini dibaca dari data/format.json yang diselaraskan dengan
+ * ui/registry.json aplikasi Rust.
+ *
+ * Catatan: biner aplikasi tetap menyertakan Ghostscript, jadi panel "Status
+ * mesin" di aplikasi menampilkan lima baris. Kalau halaman ini ingin
+ * menyebutkan jumlah yang terpasang, angkanya lima; kalau yang disebut mesin
+ * utama, angkanya empat.
  */
 export const namaMesin: string[] = Array.from(
   new Set(
@@ -154,7 +174,7 @@ export const bab = [
   },
   {
     nomor: "02",
-    judul: ["Sepuluh mesin,", "satu pemasang."],
+    judul: ["Empat mesin,", "satu pemasang."],
     isi: "NaoVert membawa semuanya sejak awal. Gambar, dokumen, video, audio, tabel, e-book, arsip, font, vektor, dan gambar teknik. Setelah pemasang selesai, tidak ada yang perlu ditambahkan.",
   },
   {
@@ -216,8 +236,8 @@ export const kemampuan: { judul: string; isi: string; ikon: NamaIkon }[] = [
     ikon: "timbangan",
   },
   {
-    judul: "Tidak perlu LibreOffice",
-    isi: "Word, Excel, dan HTML bisa diubah menjadi PDF tanpa memasang paket perkantoran.",
+    judul: "Tanpa paket perkantoran",
+    isi: "Word, Excel, dan HTML diubah menjadi PDF tanpa memasang LibreOffice atau Office. Sejak versi 1.0.0 mesin itu dihapus dari biner.",
     ikon: "dokumen",
   },
   {

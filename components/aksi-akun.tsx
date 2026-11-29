@@ -1,0 +1,101 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+
+type Props = {
+  profileId: string;
+  email: string;
+  plan: string;
+  suspended: boolean;
+};
+
+/**
+ * Tiga tindakan admin untuk satu akun.
+ *
+ * Semua lewat /api/admin/aksi, yang memverifikasi sesi + email admin di server.
+ * Tidak ada kunci service di berkas ini.
+ */
+export default function AksiAkun({ profileId, email, plan, suspended }: Props) {
+  const router = useRouter();
+  const [sibuk, setSibuk] = useState<string | null>(null);
+  const [pesan, setPesan] = useState<string | null>(null);
+  const [, mulai] = useTransition();
+
+  async function kirim(aksi: string, isi: Record<string, unknown>, label: string) {
+    setSibuk(label);
+    setPesan(null);
+    try {
+      const r = await fetch("/api/admin/aksi", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ profileId, aksi, ...isi }),
+      });
+      const j = await r.json();
+      if (!r.ok) {
+        setPesan(j?.error?.message || "Gagal.");
+      } else if (j.peringatan) {
+        setPesan(j.peringatan);
+      } else {
+        setPesan(`${label} tersimpan.`);
+        mulai(() => router.refresh());
+      }
+    } catch (e) {
+      setPesan(String((e as Error).message || e));
+    } finally {
+      setSibuk(null);
+    }
+  }
+
+  const dasar = "rounded-md border border-garis px-2.5 py-1 text-[12px] transition-colors";
+
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      <select
+        className={`${dasar} bg-panel`}
+        defaultValue={plan}
+        disabled={sibuk !== null}
+        onChange={(e) => kirim("plan", { plan: e.target.value }, `Paket → ${e.target.value}`)}
+        aria-label={`Paket untuk ${email}`}
+      >
+        <option value="free">Gratis</option>
+        <option value="monthly">Bulanan</option>
+        <option value="yearly">Tahunan</option>
+      </select>
+
+      <button
+        type="button"
+        className={`${dasar} hover:bg-panel-2`}
+        disabled={sibuk !== null}
+        onClick={() =>
+          kirim(
+            "suspend",
+            { suspended: !suspended, alasan: suspended ? "" : "ditangguhkan admin" },
+            suspended ? "Buka suspend" : "Suspend",
+          )
+        }
+      >
+        {sibuk === "Suspend" || sibuk === "Buka suspend"
+          ? "…"
+          : suspended
+            ? "Buka"
+            : "Suspend"}
+      </button>
+
+      <button
+        type="button"
+        className={`${dasar} hover:bg-panel-2 text-tembaga`}
+        disabled={sibuk !== null}
+        onClick={() => kirim("revoke", {}, "Cabut lisensi")}
+      >
+        Cabut
+      </button>
+
+      {pesan ? (
+        <span className="text-[11px] text-tinta-3" role="status">
+          {pesan}
+        </span>
+      ) : null}
+    </div>
+  );
+}

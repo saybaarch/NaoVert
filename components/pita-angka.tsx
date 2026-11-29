@@ -14,13 +14,13 @@ const keterangan = [
   "Raster, CAD, PDF, hingga font",
   "Dikenali secara presisi",
   "Matriks lintas ekstensi",
-  "FFmpeg, libvips, Pandoc, dll.",
+  "FFmpeg, Pandoc, ImageMagick, dll.",
   "Nol byte terkirim ke internet",
 ];
 
 export default function PitaAngka() {
   return (
-    <section className="border-y border-garis bg-panel/60">
+    <section id="kategori" className="border-y border-garis bg-panel/60">
       <div className="wadah">
         <dl className="grid grid-cols-2 md:grid-cols-5">
           {angka.map((a, i) => (

@@ -25,8 +25,11 @@ export const paket = [
 
 export const fiturLisensi = [
   "Seluruh 13 kategori format",
-  "150 tujuan konversi",
-  "10 mesin konversi siap pakai",
+  // Dibaca dari data/format.json yang dihasilkan biner 1.0.0, bukan dari registry
+  // lama. Angka lama 150 menjanjikan target yang biner tolak (DWG, MOBI, WOFF2,
+  // XLSX). Bila kemampuan aplikasi berubah, ubah di sini setelah regenerasi.
+  "130 tujuan konversi",
+  "4 mesin konversi siap pakai",
   "Konversi lokal tanpa unggahan",
   "Tanpa batas jumlah berkas",
 ] as const;
