@@ -31,5 +31,11 @@ export default function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/gobiz/:path*", "/admin/:path*", "/api/gobiz/:path*"],
+  // `/admin` sengaja TIDAK ada di sini. Panel akun NaoVert dilindungi
+  // ADMIN_EMAILS di app/admin/page.tsx, bukan oleh pagar host ini: pagar ini
+  // hanya untuk panel GoBiz yang sesinya terikat mesin merchant. Saat `/admin`
+  // ikut dicocokkan, setiap permintaan dari internet dijawab 404 sebelum
+  // halamannya sempat memeriksa sesi, sehingga panel admin tidak pernah bisa
+  // dibuka di produksi.
+  matcher: ["/gobiz/:path*", "/api/gobiz/:path*"],
 };
