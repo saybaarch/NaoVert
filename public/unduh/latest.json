@@ -1,10 +1,10 @@
 {
   "version": "1.0.0",
-  "notes": "Tampilan datar tanpa kartu timbul, kaca lebih tembus, notifikasi batas harian, dan pembaruan di dalam aplikasi.",
-  "pub_date": "2026-11-30T16:16:15.759Z",
+  "notes": "Kaca blur level sistem (Windows Acrylic), panel datar tanpa kartu timbul, dan pembaruan di dalam aplikasi.",
+  "pub_date": "2026-11-30T20:05:19.050Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRdUdzcmIrRlJRc05FNFVMbTFTRUhBUDlmdThGMUt3Umx0YW93STduMllCOU42V3UzS2J5ZmRJNUwvaUk2Q1NoczVOeXRiRElRaHRRRTVjU1BlTis1OWFwL2U3RlZlN2dFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MDU1MzYxCWZpbGU6TmFvVmVydF8xLjAuMF94NjQtc2V0dXAuZXhlCXZlcnNpb246MS4wLjAKRmFyQ0dIQjZMdmp5NmxjYnNrb3lvNjBOT1JpM25Pb1hBaWZDTitXeFpLd0UrVkZ5UGNBbHloTHpFVHhzT2NyWVdSVGlwSzJaVHFxbVhaVTVvZHE4Q2c9PQo=",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRdUdzcmIrRlJRc0l3QzlMRWtkaU1EUG0xM21CSUtiejh1bDA4YlEwaGFyY09TUUFyNkpXVFBscTYyMWZkWWhYRTRzZXc1cW04MjNrNmswWi9sUEVhRzFXMXdIU3hBMWdFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MDY5MTExCWZpbGU6TmFvVmVydF8xLjAuMF94NjQtc2V0dXAuZXhlCXZlcnNpb246MS4wLjAKb0tNQTFDWlJaUUY1WXhuZy9OZ0ExWUZGS015MVJYZ0w0dzRkYWNwR0pReHo3elZLTmxyYzVPUFY3UkFyRzhneFloUjdlcVAyZytIalU4c010cDlzQnc9PQo=",
       "url": "https://naovert.sayba.id/unduh/NaoVert_1.0.0_x64-setup.exe"
     }
   }
