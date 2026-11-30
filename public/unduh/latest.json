@@ -1,0 +1,11 @@
+{
+  "version": "1.0.0",
+  "notes": "Tampilan datar tanpa kartu timbul, kaca lebih tembus, notifikasi batas harian, dan pembaruan di dalam aplikasi.",
+  "pub_date": "2026-11-30T16:16:15.759Z",
+  "platforms": {
+    "windows-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRdUdzcmIrRlJRc05FNFVMbTFTRUhBUDlmdThGMUt3Umx0YW93STduMllCOU42V3UzS2J5ZmRJNUwvaUk2Q1NoczVOeXRiRElRaHRRRTVjU1BlTis1OWFwL2U3RlZlN2dFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MDU1MzYxCWZpbGU6TmFvVmVydF8xLjAuMF94NjQtc2V0dXAuZXhlCXZlcnNpb246MS4wLjAKRmFyQ0dIQjZMdmp5NmxjYnNrb3lvNjBOT1JpM25Pb1hBaWZDTitXeFpLd0UrVkZ5UGNBbHloTHpFVHhzT2NyWVdSVGlwSzJaVHFxbVhaVTVvZHE4Q2c9PQo=",
+      "url": "https://naovert.sayba.id/unduh/NaoVert_1.0.0_x64-setup.exe"
+    }
+  }
+}
