@@ -1,11 +1,11 @@
 {
-  "version": "1.1.0",
-  "notes": "Kaca tetap transparan saat jendela tidak fokus (acrylic legacy), rail bergaya Arus dengan label kelompok, panel NSIS bermerek, URL Inggris.",
-  "pub_date": "2026-12-01T18:32:11.600Z",
+  "version": "1.1.1",
+  "notes": "Ringkasan antrean di dasar rail, pencarian datar dengan Ctrl F, tanpa kapsul dan tanpa lapisan tambahan.",
+  "pub_date": "2026-12-01T19:04:34.042Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRdUdzcmIrRlJRc0NWd21PZE5jM2gyVStxc2xYd1lKTFZ5QVRuM0lTSlh2SkdMRytyaHU5d0VwenJYV0RTMTBJOUsrb1kwL2xnOFZNRUFQZGFrMDU0U3huaG50UlpkMmdNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MTQ5OTIyCWZpbGU6TmFvVmVydF8xLjEuMF94NjQtc2V0dXAuZXhlCXZlcnNpb246MS4xLjAKeURTWkFIcitlTFRwV1VwUVFrUkg2NmFVb3Jsakt2RW5wcHB4K01XbUhXR1BabHJ2Rmd4N1h1ZnpEb1lFd1h1RDdFRUd3eTZkUURMZncvYkhXS25FRFE9PQo=",
-      "url": "https://naovert.sayba.id/unduh/NaoVert_1.1.0_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRdUdzcmIrRlJRc0FKa3gwSjJGVlhBdmxKMzFFekdlSUNBVyt5OWFyRE80Z0Q4bWtEbEQ2TW9Vd0VjL1VuT3NOck91SWhsajBoRUJGODNzUEpYRmUyNzhEd1JNRWZBVmdzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MTUxODYzCWZpbGU6TmFvVmVydF8xLjEuMV94NjQtc2V0dXAuZXhlCXZlcnNpb246MS4xLjEKNk1hQ3FXdW5pQlBLdENDY2c4T0ZBcTdFb0cwekl3RWVYVElPa2hocDlnQ3BzYWwxU2RhNk5MVXk2ZUg5bjNFYU1lQjJ6cjRHTUs3OURRdjBGYWR2RHc9PQo=",
+      "url": "https://naovert.sayba.id/unduh/NaoVert_1.1.1_x64-setup.exe"
     }
   }
 }
