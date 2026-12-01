@@ -16,16 +16,16 @@ type Grup = {
 const menu: Grup[] = [
   {
     label: "Tentang",
-    href: "/tentang",
+    href: "/about",
   },
   {
     label: "Fitur",
-    href: "/fitur",
+    href: "/features",
     sub: [
       {
         judul: "Semua fitur",
         isi: "Tab, kategori, dan cara kerja aplikasi.",
-        href: "/fitur",
+        href: "/features",
       },
       {
         judul: "Kategori berkas",
@@ -35,43 +35,43 @@ const menu: Grup[] = [
       {
         judul: "Matriks format",
         isi: "Cari format masuk dan tujuannya.",
-        href: "/format",
+        href: "/formats",
       },
       {
         judul: "Klik kanan Explorer",
         isi: "Konversi langsung dari File Explorer.",
-        href: "/fitur#klik-kanan",
+        href: "/features#klik-kanan",
       },
     ],
   },
   {
     label: "Pelajari",
-    href: "/panduan",
+    href: "/guide",
     sub: [
       {
         judul: "Panduan pemakaian",
         isi: "Tiga langkah dari pemasang sampai hasil.",
-        href: "/panduan",
+        href: "/guide",
       },
       {
         judul: "Lisensi bulanan",
         isi: "Aktif 30 hari, tanpa perpanjangan otomatis.",
-        href: "/harga/bulanan",
+        href: "/pricing/bulanan",
       },
       {
         judul: "Lisensi tahunan",
         isi: "Promo setara sepuluh bulan.",
-        href: "/harga/tahunan",
+        href: "/pricing/tahunan",
       },
       {
         judul: "Bayar dengan QRIS",
         isi: "Buat pesanan dan pindai kode.",
-        href: "/harga/bayar",
+        href: "/checkout",
       },
     ],
   },
-  { label: "Harga", href: "/harga" },
-  { label: "Unduh", href: "/unduh" },
+  { label: "Harga", href: "/pricing" },
+  { label: "Unduh", href: "/download" },
 ];
 
 export default function Header() {
@@ -172,7 +172,7 @@ export default function Header() {
 
         <div className="flex shrink-0 items-center gap-1">
           <Link
-            href="/unduh"
+            href="/download"
             className="hidden h-10 items-center justify-center gap-2 rounded-full bg-tinta px-4 text-[13.5px] font-semibold tracking-[-0.006em] text-latar transition hover:opacity-90 sm:inline-flex"
           >
             <Ikon nama="unduh" ukuran={16} />
@@ -266,7 +266,7 @@ export default function Header() {
             })}
 
             <Link
-              href="/unduh"
+              href="/download"
               onClick={() => setBuka(false)}
               className="tombol mt-6 w-full"
             >

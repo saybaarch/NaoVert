@@ -26,7 +26,7 @@ export default function HalamanGobizLokal() {
           <a className="tombol" href="/gobiz/qris">
             Uji QRIS dinamis Rp1.000
           </a>
-          <a className="tombol tombol-garis" href="/harga">
+          <a className="tombol tombol-garis" href="/pricing">
             Lihat harga publik
           </a>
         </div>

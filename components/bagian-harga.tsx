@@ -23,7 +23,7 @@ export default function BagianHarga() {
                 pribadi. Semua kemampuan aplikasi terbuka di kedua paket.
               </p>
             </div>
-            <Link href="/harga" className="tombol shrink-0">
+            <Link href="/pricing" className="tombol shrink-0">
               Pelajari lebih lanjut
               <Ikon nama="panah" ukuran={16} />
             </Link>
@@ -33,7 +33,7 @@ export default function BagianHarga() {
             {paket.map((p) => (
               <Link
                 key={p.id}
-                href={`/harga/${p.id}`}
+                href={`/pricing/${p.id}`}
                 className="group flex items-baseline justify-between gap-4 rounded-xl border border-garis px-5 py-4 transition-colors hover:border-tembaga/45 hover:bg-timbul"
               >
                 <span>

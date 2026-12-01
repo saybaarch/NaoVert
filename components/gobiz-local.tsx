@@ -226,7 +226,7 @@ export default function GobizLocal() {
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Link href="/harga" className="tombol tombol-garis">
+            <Link href="/pricing" className="tombol tombol-garis">
               Harga publik
             </Link>
             <Link href="/gobiz/qris" className="tombol">

@@ -224,7 +224,7 @@ export default function KasirPesanan({
                 </p>
                 {tetap ? (
                   <Link
-                    href="/harga"
+                    href="/pricing"
                     className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-[12.5px] text-tinta-2 underline-offset-4 hover:text-tinta hover:underline"
                   >
                     Ganti paket di halaman harga
@@ -294,7 +294,7 @@ export default function KasirPesanan({
               </div>
             </dl>
             <Link
-              href={`/harga/${pilih.id}`}
+              href={`/pricing/${pilih.id}`}
               className="mt-4 inline-flex min-h-11 items-center gap-1.5 text-[12.5px] text-tinta-2 underline-offset-4 hover:text-tinta hover:underline"
             >
               Baca detail paket ini

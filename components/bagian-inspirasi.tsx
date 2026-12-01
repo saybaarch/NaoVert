@@ -68,7 +68,7 @@ export default function BagianInspirasi() {
         </div>
 
         <Muncul className="mt-12 flex justify-center">
-          <Link href="/panduan" className="tombol tombol-garis">
+          <Link href="/guide" className="tombol tombol-garis">
             Baca panduan lengkap
             <Ikon nama="panah" ukuran={16} />
           </Link>

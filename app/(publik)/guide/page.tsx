@@ -89,11 +89,11 @@ export default function HalamanPanduan() {
         </section>
 
         <div className="mt-16 flex flex-wrap gap-3">
-          <Link href="/unduh" className="tombol">
+          <Link href="/download" className="tombol">
             <Ikon nama="unduh" ukuran={18} />
             Unduh NaoVert
           </Link>
-          <Link href="/format" className="tombol tombol-garis">
+          <Link href="/formats" className="tombol tombol-garis">
             Lihat daftar format
             <Ikon nama="panah" ukuran={17} />
           </Link>

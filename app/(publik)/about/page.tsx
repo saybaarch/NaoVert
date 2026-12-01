@@ -81,11 +81,11 @@ export default function HalamanTentang() {
         </div>
 
         <div className="mt-16 flex flex-wrap gap-3">
-          <Link href="/unduh" className="tombol">
+          <Link href="/download" className="tombol">
             <Ikon nama="unduh" ukuran={18} />
             Unduh NaoVert
           </Link>
-          <Link href="/panduan" className="tombol tombol-garis">
+          <Link href="/guide" className="tombol tombol-garis">
             Baca panduan
             <Ikon nama="panah" ukuran={17} />
           </Link>

@@ -29,11 +29,11 @@ export default function HalamanFitur() {
         }
         penjelas={`${situs.nama} membawa seluruh mesin konversi sejak pemasangan. Halaman ini menjelaskan apa yang bisa dikerjakan, bagaimana caranya, dan seperti apa tampilannya.`}
       >
-        <Link href="/format" className="tombol">
+        <Link href="/formats" className="tombol">
           Cari format
           <Ikon nama="panah" ukuran={16} />
         </Link>
-        <Link href="/unduh" className="tombol tombol-garis">
+        <Link href="/download" className="tombol tombol-garis">
           <Ikon nama="unduh" ukuran={17} />
           Unduh aplikasi
         </Link>

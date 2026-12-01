@@ -69,7 +69,7 @@ export default function KartuHarga({
       </ul>
 
       <div className="mt-auto pt-7">
-        <Link href={`/harga/${item.id}`} className={`tombol w-full ${item.unggulan ? "" : "tombol-garis"}`}>
+        <Link href={`/pricing/${item.id}`} className={`tombol w-full ${item.unggulan ? "" : "tombol-garis"}`}>
           {ringkas ? "Lihat detail paket" : "Pilih paket ini"}
           <Ikon nama="panah" ukuran={16} />
         </Link>

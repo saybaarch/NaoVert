@@ -20,7 +20,7 @@ export default function TidakDitemukan() {
           <Link href="/" className="tombol">
             Kembali ke beranda
           </Link>
-          <Link href="/format" className="tombol tombol-garis">
+          <Link href="/formats" className="tombol tombol-garis">
             Lihat daftar format
           </Link>
         </div>

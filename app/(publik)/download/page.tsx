@@ -57,7 +57,7 @@ export default function HalamanUnduh() {
             <Ikon nama="unduh" ukuran={18} />
             Unduh pemasang
           </a>
-          <Link href="/harga" className="tombol tombol-garis">
+          <Link href="/pricing" className="tombol tombol-garis">
             Lihat paket lisensi
             <Ikon nama="panah" ukuran={17} />
           </Link>

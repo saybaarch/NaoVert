@@ -114,11 +114,11 @@ export default async function HalamanPaket({
   return (
     <>
       <KepalaHalaman label={`Lisensi ${item.nama}`} judul={detail.judul} penjelas={detail.penjelas}>
-        <Link href={`/harga/bayar?paket=${item.id}`} className="tombol">
+        <Link href={`/checkout?paket=${item.id}`} className="tombol">
           Bayar dengan QRIS
           <Ikon nama="panah" ukuran={16} />
         </Link>
-        <Link href="/harga" className="tombol tombol-garis">
+        <Link href="/pricing" className="tombol tombol-garis">
           Bandingkan paket
         </Link>
       </KepalaHalaman>
@@ -237,7 +237,7 @@ export default async function HalamanPaket({
                   </dd>
                 </div>
               </dl>
-              <Link href={`/harga/bayar?paket=${item.id}`} className="tombol mt-5 w-full">
+              <Link href={`/checkout?paket=${item.id}`} className="tombol mt-5 w-full">
                 Lanjut ke pembayaran
               </Link>
               <p className="mt-3 text-[11.5px] leading-relaxed text-tinta-3">

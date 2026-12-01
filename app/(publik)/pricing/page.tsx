@@ -99,11 +99,11 @@ export default function HalamanHarga() {
         </section>
 
         <div className="mt-14 flex flex-wrap justify-center gap-3">
-          <Link href="/harga/bayar" className="tombol">
+          <Link href="/checkout" className="tombol">
             Bayar dengan QRIS
             <Ikon nama="panah" ukuran={16} />
           </Link>
-          <Link href="/format" className="tombol tombol-garis">
+          <Link href="/formats" className="tombol tombol-garis">
             Lihat semua format
           </Link>
         </div>

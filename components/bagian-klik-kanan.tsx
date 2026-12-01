@@ -51,7 +51,7 @@ export default function BagianKlikKanan() {
               ))}
             </ul>
 
-            <Link href="/panduan" className="tombol tombol-garis mt-8">
+            <Link href="/guide" className="tombol tombol-garis mt-8">
               Lihat panduan
               <Ikon nama="panah" ukuran={16} />
             </Link>

@@ -214,13 +214,13 @@ export default function Hero() {
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3 opacity-0 [animation:hero-naik_900ms_cubic-bezier(0.16,1,0.3,1)_520ms_forwards] md:mt-[37.709px]">
               <Link
-                href="/unduh"
+                href="/download"
                 className="inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded-full bg-tinta px-5 text-[14px] font-medium leading-none text-latar transition hover:opacity-90"
               >
                 Unduh untuk Windows
               </Link>
               <Link
-                href="/harga"
+                href="/pricing"
                 className="inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded-full px-5 text-[14px] font-medium leading-none text-tinta shadow-[inset_0_0_0_1px_var(--garis-2)] transition hover:bg-timbul"
               >
                 Lihat harga

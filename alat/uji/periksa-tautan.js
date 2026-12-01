@@ -11,7 +11,10 @@
 const puppeteer = require('puppeteer-core');
 
 const AKAR = process.env.AKAR || 'http://127.0.0.1:3001';
-const HALAMAN = ['/', '/format', '/unduh', '/panduan', '/tentang'];
+// Nama rute berbahasa Inggris sejak pemindahan route; alamat Indonesia lama
+// hanya tersedia sebagai redirect 308, jadi daftar ini memakai alamat kanonik
+// supaya tautan mati di dalam halaman tidak tertutup oleh redirect.
+const HALAMAN = ['/', '/formats', '/download', '/guide', '/about', '/pricing', '/login'];
 
 // Kata yang tidak boleh muncul. Daftar ini sengaja pendek dan tegas, bukan
 // selera: semuanya bahasa pemasaran yang tidak bisa dibuktikan.
@@ -59,14 +62,30 @@ const LARANGAN = [
     // Tautan berjangkar tidak menghasilkan permintaan jaringan baru, jadi
     // navigasinya dilakukan ke alamat tanpa jangkar.
     const tanpaJangkar = alamat.split('#')[0];
-    const r = await p.goto(tanpaJangkar, { waitUntil: 'domcontentloaded', timeout: 30000 });
-    if (!r) {
+    //
+    // Pemeriksaannya HTTP langsung, bukan `page.goto`. Berkas pemasang
+    // (`/unduh/*.exe`) membuat Chrome menjawab `net::ERR_ABORTED` dan seluruh
+    // uji mati sebelum daftar tautan selesai. Statusnya sama saja; yang tidak
+    // didapat hanyalah eksekusi skrip halaman, dan itu bukan tugas uji ini.
+    try {
+      const r = await fetch(tanpaJangkar, { redirect: 'manual' });
+      const kode = r.status;
+      if (kode >= 400) {
+        masalah.push(`tautan mati ${kode} ${alamat} (dari ${asal})`);
+      } else if (kode >= 300) {
+        // Tautan internal seharusnya menunjuk alamat kanonik. Kalau masih
+        // lewat redirect, ada referensi lama yang tertinggal.
+        //
+        // 307 ke /login dikecualikan: itu bukan referensi lama, melainkan
+        // pagar sesi untuk rute yang dijaga (`/account`, `/admin/...`).
+        const tujuan = r.headers.get('location') || '';
+        const pagarSesi = kode === 307 && /(^|\/)login(\?|$)/.test(tujuan);
+        if (!pagarSesi) {
+          masalah.push(`masih redirect ${kode} -> ${tujuan} ${alamat} (dari ${asal})`);
+        }
+      }
+    } catch {
       masalah.push(`tidak ada jawaban untuk ${alamat} (dari ${asal})`);
-      continue;
-    }
-    const kode = r.status();
-    if (kode >= 400) {
-      masalah.push(`tautan mati ${kode} ${alamat} (dari ${asal})`);
     }
   }
 

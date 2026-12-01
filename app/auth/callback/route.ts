@@ -25,16 +25,16 @@ export async function GET(request: Request) {
 
   if (galat) {
     return NextResponse.redirect(
-      new URL(`/masuk?galat=${encodeURIComponent(galat)}`, url.origin),
+      new URL(`/login?galat=${encodeURIComponent(galat)}`, url.origin),
     );
   }
   if (!code && !(token_hash && type)) {
-    return NextResponse.redirect(new URL("/masuk?galat=kode-kosong", url.origin));
+    return NextResponse.redirect(new URL("/login?galat=kode-kosong", url.origin));
   }
 
   const sb = await supabaseServer({ tulisCookie: true });
   if (!sb) {
-    return NextResponse.redirect(new URL("/masuk?galat=supabase-belum-diisi", url.origin));
+    return NextResponse.redirect(new URL("/login?galat=supabase-belum-diisi", url.origin));
   }
 
   const { error } = token_hash && type
@@ -43,7 +43,7 @@ export async function GET(request: Request) {
 
   if (error) {
     return NextResponse.redirect(
-      new URL(`/masuk?galat=${encodeURIComponent(error.message)}`, url.origin),
+      new URL(`/login?galat=${encodeURIComponent(error.message)}`, url.origin),
     );
   }
 
@@ -75,7 +75,7 @@ export async function GET(request: Request) {
     }
   }
 
-  const tujuan = new URL(adaPair ? "/akun?terhubung=1" : "/akun", url.origin);
+  const tujuan = new URL(adaPair ? "/account?terhubung=1" : "/account", url.origin);
   const res = NextResponse.redirect(tujuan);
   if (adaPair) res.cookies.delete("naovert_pair");
   return res;

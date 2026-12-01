@@ -48,7 +48,7 @@ export default async function HalamanAkun({
   const {
     data: { user },
   } = await sb.auth.getUser();
-  if (!user) redirect("/masuk");
+  if (!user) redirect("/login");
 
   // Profil dibaca lewat RLS: policy "baca profil sendiri" hanya mengembalikan
   // baris milik pengguna yang sedang masuk.
@@ -179,11 +179,11 @@ export default async function HalamanAkun({
 
           <div className="mt-10 flex flex-wrap gap-3">
             {!premium ? (
-              <Link href="/harga" className="tombol">
+              <Link href="/pricing" className="tombol">
                 Lihat paket lisensi
               </Link>
             ) : null}
-            <a href="/keluar" className="tombol tombol-garis">
+            <a href="/logout" className="tombol tombol-garis">
               Keluar
             </a>
             {apakahAdmin(profil?.email || user.email) ? (
@@ -196,7 +196,7 @@ export default async function HalamanAkun({
           <p className="mt-10 border-t border-garis pt-6 text-[12.5px] leading-relaxed text-tinta-3">
             {rupiah.format(15_000)} per bulan, atau {rupiah.format(150_000)} per
             tahun. Pembayaran lewat QRIS.{" "}
-            <Link href="/privasi" className="underline decoration-garis underline-offset-4">
+            <Link href="/privacy" className="underline decoration-garis underline-offset-4">
               Cara data Anda disimpan
             </Link>
             .

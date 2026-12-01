@@ -145,7 +145,7 @@ function cek(nama, benar, tambahan) {
       // Data format sekarang dibaca saat bangunan dibuat dan ikut tertanam di
       // halaman, bukan disajikan sebagai berkas publik. Jadi pembandingnya
       // diambil dari endpoint yang memang ada, bukan dari /data/format.json.
-      const r = await fetch('/format');
+      const r = await fetch('/formats');
       const t = await r.text();
       const m = t.match(/(\d+)\s*kategori,\s*(\d+)\s*jenis berkas dikenali,\s*(\d+)\s*tujuan/);
       return m ? [m[1], m[2], m[3]] : null;

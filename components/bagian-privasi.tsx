@@ -15,13 +15,13 @@ const kartu = [
   {
     judul: "Berkas tidak ke mana mana",
     isi: "Tidak ada unggahan dan tidak ada akun. Konversi berjalan di komputer Anda, termasuk saat internet mati.",
-    tautan: { label: "Baca panduan", href: "/panduan" },
+    tautan: { label: "Baca panduan", href: "/guide" },
     ikon: "perisai" as const,
   },
   {
     judul: "Berkas asli tidak diubah",
     isi: "Hasil selalu berkas baru di folder yang sama, dengan nama berbeda. Berkas asli tetap utuh, jadi selalu ada salinan yang aman.",
-    tautan: { label: "Lihat cara kerjanya", href: "/fitur" },
+    tautan: { label: "Lihat cara kerjanya", href: "/features" },
     ikon: "timbangan" as const,
   },
 ];

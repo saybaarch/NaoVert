@@ -42,12 +42,28 @@ export type BarisAkun = {
   aksi: ReactNode;
 };
 
-type Saringan = "semua" | "premium" | "gratis" | "ditangguhkan";
+/**
+ * Dua saringan terpisah, bukan satu daftar gabungan.
+ *
+ * Versi sebelumnya mencampur paket dan status dalam satu `<select>`, jadi
+ * "premium yang ditangguhkan" tidak bisa dicari. `paket` dibandingkan langsung
+ * dengan kolom `plan` (free|monthly|yearly|lifetime); nilai lain di luar itu
+ * hanya muncul di "Semua", supaya tidak ada akun yang hilang diam-diam.
+ */
+type SaringPaket = "semua" | "free" | "monthly" | "yearly" | "lifetime";
+type SaringStatus = "semua" | "aktif" | "ditangguhkan";
 
-const PILIHAN_SARING: { nilai: Saringan; label: string }[] = [
-  { nilai: "semua", label: "Semua" },
-  { nilai: "premium", label: "Premium" },
-  { nilai: "gratis", label: "Gratis" },
+const PILIHAN_PAKET: { nilai: SaringPaket; label: string }[] = [
+  { nilai: "semua", label: "Semua paket" },
+  { nilai: "free", label: "Gratis" },
+  { nilai: "monthly", label: "Bulanan" },
+  { nilai: "yearly", label: "Tahunan" },
+  { nilai: "lifetime", label: "Permanen" },
+];
+
+const PILIHAN_STATUS: { nilai: SaringStatus; label: string }[] = [
+  { nilai: "semua", label: "Semua status" },
+  { nilai: "aktif", label: "Aktif" },
   { nilai: "ditangguhkan", label: "Ditangguhkan" },
 ];
 
@@ -149,7 +165,8 @@ function Lencana({ children, aksen = false }: { children: ReactNode; aksen?: boo
  */
 export default function SaringAkun({ baris }: { baris: BarisAkun[] }) {
   const [cari, setCari] = useState("");
-  const [saringan, setSaringan] = useState<Saringan>("semua");
+  const [paket, setPaket] = useState<SaringPaket>("semua");
+  const [status, setStatus] = useState<SaringStatus>("semua");
   const [pesan, setPesan] = useState<string | null>(null);
   const [salinId, setSalinId] = useState<string | null>(null);
 
@@ -157,14 +174,15 @@ export default function SaringAkun({ baris }: { baris: BarisAkun[] }) {
     const q = cari.trim().toLowerCase();
     return baris.filter((b) => {
       if (q && !b.email.toLowerCase().includes(q)) return false;
-      if (saringan === "premium" && !b.premium) return false;
-      if (saringan === "gratis" && b.premium) return false;
-      if (saringan === "ditangguhkan" && !b.suspended) return false;
+      if (paket !== "semua" && b.plan !== paket) return false;
+      if (status === "aktif" && b.suspended) return false;
+      if (status === "ditangguhkan" && !b.suspended) return false;
       return true;
     });
-  }, [baris, cari, saringan]);
+  }, [baris, cari, paket, status]);
 
-  const adaSaringan = cari.trim() !== "" || saringan !== "semua";
+  const adaSaringan =
+    cari.trim() !== "" || paket !== "semua" || status !== "semua";
 
   function ekspor() {
     if (!tersaring.length) {
@@ -214,21 +232,39 @@ export default function SaringAkun({ baris }: { baris: BarisAkun[] }) {
               value={cari}
               onChange={(e) => setCari(e.target.value)}
               placeholder="Cari email"
-              className="h-11 w-full min-w-[220px] max-w-[300px] rounded-xl border border-garis bg-timbul px-4 text-[13px] text-tinta placeholder:text-tinta-2 focus:border-tembaga focus:outline-none"
+              className="h-11 w-full min-w-[220px] max-w-[300px] rounded-xl border border-garis bg-timbul px-4 text-[13px] text-tinta placeholder:text-tinta-2 focus:border-tembaga"
             />
           </div>
 
           <div className="min-w-0">
-            <label htmlFor="saring-akun" className="sr-only">
-              Saring akun menurut paket atau status
+            <label htmlFor="saring-paket" className="sr-only">
+              Saring akun menurut paket
             </label>
             <select
-              id="saring-akun"
-              value={saringan}
-              onChange={(e) => setSaringan(e.target.value as Saringan)}
-              className="h-11 rounded-xl border border-garis bg-timbul px-3 pr-8 text-[13px] text-tinta focus:border-tembaga focus:outline-none"
+              id="saring-paket"
+              value={paket}
+              onChange={(e) => setPaket(e.target.value as SaringPaket)}
+              className="h-11 rounded-xl border border-garis bg-timbul px-3 pr-8 text-[13px] text-tinta focus:border-tembaga"
             >
-              {PILIHAN_SARING.map((p) => (
+              {PILIHAN_PAKET.map((p) => (
+                <option key={p.nilai} value={p.nilai}>
+                  {p.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="min-w-0">
+            <label htmlFor="saring-status" className="sr-only">
+              Saring akun menurut status
+            </label>
+            <select
+              id="saring-status"
+              value={status}
+              onChange={(e) => setStatus(e.target.value as SaringStatus)}
+              className="h-11 rounded-xl border border-garis bg-timbul px-3 pr-8 text-[13px] text-tinta focus:border-tembaga"
+            >
+              {PILIHAN_STATUS.map((p) => (
                 <option key={p.nilai} value={p.nilai}>
                   {p.label}
                 </option>
@@ -530,14 +566,15 @@ export default function SaringAkun({ baris }: { baris: BarisAkun[] }) {
             <p className="mt-1.5 text-[12px] text-tinta-2">
               {baris.length
                 ? "Ubah kata kunci atau saringan untuk melihat akun lain."
-                : "Akun muncul di sini setelah pengguna masuk lewat /masuk."}
+                : "Akun muncul di sini setelah pengguna masuk lewat /login."}
             </p>
             {adaSaringan ? (
               <button
                 type="button"
                 onClick={() => {
                   setCari("");
-                  setSaringan("semua");
+                  setPaket("semua");
+                  setStatus("semua");
                 }}
                 className="mt-4 rounded-lg border border-garis-2 px-3 py-1.5 text-[12px] text-tinta transition-colors hover:bg-timbul"
               >

@@ -1,7 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
-import Header from "@/components/header";
-import Footer from "@/components/footer";
 import { situs } from "@/lib/data";
 import "./globals.css";
 
@@ -74,6 +72,11 @@ export const metadata: Metadata = {
 /*
  * Situs memakai satu tema gelap. Skrip tema dan tombol ganti tema sudah
  * dihapus; pilihan gelap dipatok lewat atribut data-tema di elemen html.
+ *
+ * Root layout hanya menanggung yang benar-benar universal: bahasa dokumen,
+ * tema, dua keluarga huruf, dan tautan lompat. Header/Footer situs hidup di
+ * `app/(publik)/layout.tsx`, dan `/admin` memakai cangkangnya sendiri, supaya
+ * halaman masuk dan panel admin tidak tampak seperti halaman yang sama.
  */
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -90,9 +93,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Lompat ke isi utama
         </a>
-        <Header />
-        <main id="utama">{children}</main>
-        <Footer />
+        {children}
       </body>
     </html>
   );

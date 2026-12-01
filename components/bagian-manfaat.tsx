@@ -87,7 +87,7 @@ export default function BagianManfaat() {
         </div>
 
         <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-          <Link href="/tentang" className="tombol tombol-garis">
+          <Link href="/about" className="tombol tombol-garis">
             Kenapa dibuat begini
             <Ikon nama="panah" ukuran={16} />
           </Link>

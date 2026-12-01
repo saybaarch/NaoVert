@@ -14,7 +14,7 @@ import { apakahAdmin } from "@/lib/admin";
  * ponytail: footer dipakai di layout, jadi membaca cookie membuat semua halaman
  * ikut dirender dinamis. Pintasan di bawah melewati panggilan jaringan ke
  * Supabase Auth untuk pengunjung tanpa sesi (hampir semua). Kalau biaya render
- * dinamis ini mengganggu, pindahkan tautan ini ke dalam halaman /akun saja.
+ * dinamis ini mengganggu, pindahkan tautan ini ke dalam halaman /account saja.
  */
 export default async function TautanAdmin() {
   const jar = await cookies();

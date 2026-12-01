@@ -14,26 +14,26 @@ const kolom = [
   {
     judul: "Produk",
     tautan: [
-      { label: "Fitur", href: "/fitur" },
-      { label: "Matriks format", href: "/format" },
-      { label: "Unduh Windows", href: "/unduh" },
+      { label: "Fitur", href: "/features" },
+      { label: "Matriks format", href: "/formats" },
+      { label: "Unduh Windows", href: "/download" },
     ],
   },
   {
     judul: "Lisensi",
     tautan: [
-      { label: "Harga", href: "/harga" },
-      { label: "Lisensi bulanan", href: "/harga/bulanan" },
-      { label: "Lisensi tahunan", href: "/harga/tahunan" },
-      { label: "Pembayaran QRIS", href: "/harga/bayar" },
+      { label: "Harga", href: "/pricing" },
+      { label: "Lisensi bulanan", href: "/pricing/bulanan" },
+      { label: "Lisensi tahunan", href: "/pricing/tahunan" },
+      { label: "Pembayaran QRIS", href: "/checkout" },
     ],
   },
   {
     judul: "Sumber daya",
     tautan: [
-      { label: "Panduan", href: "/panduan" },
-      { label: "Tentang", href: "/tentang" },
-      { label: "Privasi", href: "/privasi" },
+      { label: "Panduan", href: "/guide" },
+      { label: "Tentang", href: "/about" },
+      { label: "Privasi", href: "/privacy" },
     ],
   },
 ];

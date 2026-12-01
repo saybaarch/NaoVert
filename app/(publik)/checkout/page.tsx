@@ -112,10 +112,10 @@ export default async function HalamanBayar({
                 membayar, kirim nomor pesanan ke pembuat aplikasi.
               </p>
               <div className="mt-4 flex flex-wrap gap-3">
-                <Link href="/harga" className="tombol tombol-garis">
+                <Link href="/pricing" className="tombol tombol-garis">
                   Bandingkan paket
                 </Link>
-                <Link href="/panduan" className="tombol tombol-garis">
+                <Link href="/guide" className="tombol tombol-garis">
                   Baca panduan
                 </Link>
               </div>

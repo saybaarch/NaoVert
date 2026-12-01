@@ -16,7 +16,7 @@ export function supabaseBrowser() {
   return createBrowserClient(url, anon, { cookieOptions: OPSI_COOKIE });
 }
 
-/** Apakah Supabase sudah dikonfigurasi. Dipakai untuk pesan di halaman /masuk. */
+/** Apakah Supabase sudah dikonfigurasi. Dipakai untuk pesan di halaman /login. */
 export const supabaseSiap = Boolean(
   process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
 );

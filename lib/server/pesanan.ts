@@ -125,6 +125,28 @@ export async function buatPesanan(input: { paket: string; email?: string }) {
   });
 }
 
+/**
+ * Daftar pesanan untuk panel admin.
+ *
+ * Dibaca dari berkas `.pesanan.json` di server, bukan dari database: pembayaran
+ * QRIS di proyek ini bersifat informasional — kepastian lunas datang dari
+ * pencocokan nominal saat halaman status diperiksa, bukan dari webhook. Karena
+ * itu angka di halaman Pesanan adalah catatan permintaan bayar, bukan buku besar
+ * pendapatan.
+ *
+ * Pada lingkungan tanpa disk permanen (fungsi serverless), berkas ini bisa
+ * kosong atau berisi sebagian. Halaman menampilkan jumlah yang terbaca, tidak
+ * mengarang angka.
+ */
+export async function daftarPesanan(opsi?: { batas?: number }): Promise<Pesanan[]> {
+  const semua = await berurutan(bacaSemua);
+  return semua
+    .slice()
+    .sort((a, b) => Date.parse(b.dibuat) - Date.parse(a.dibuat))
+    .slice(0, opsi?.batas ?? 300)
+    .map(publik);
+}
+
 export async function ambilPesanan(id: string) {
   const bersih = String(id || "").trim().toUpperCase();
   if (!/^NVT-[A-Z0-9-]{4,40}$/.test(bersih)) throw galat(400, "Nomor pesanan tidak valid.");

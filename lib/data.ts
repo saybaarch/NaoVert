@@ -44,17 +44,17 @@ export const situs = {
     "NaoVert mengubah gambar, dokumen, PDF, video, audio, data, e-book, arsip, font, vektor, CAD, dan subtitle di satu aplikasi Windows. Seluruh mesin konversi sudah ikut terpasang.",
   // Dibaca dari rust/tauri.conf.json aplikasi. Halaman unduh dan footer
   // menampilkan angka ini, jadi versi situs tidak boleh tertinggal dari biner.
-  versi: "1.0.0",
+  versi: "1.0.1",
   sistem: "Windows 10 dan 11, 64 bit",
 } as const;
 
 /* ── navigasi ──────────────────────────────────────────────────────────── */
 
 export const navigasi = [
-  { label: "Fitur", href: "/fitur" },
-  { label: "Format", href: "/format" },
-  { label: "Harga", href: "/harga" },
-  { label: "Panduan", href: "/panduan" },
+  { label: "Fitur", href: "/features" },
+  { label: "Format", href: "/formats" },
+  { label: "Harga", href: "/pricing" },
+  { label: "Panduan", href: "/guide" },
 ] as const;
 
 /* ── bentuk data ───────────────────────────────────────────────────────── */

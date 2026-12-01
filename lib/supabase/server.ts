@@ -12,7 +12,7 @@ import { OPSI_COOKIE } from "./opsi";
  *
  * Variabel lingkungan dibaca di dalam fungsi, bukan di module scope: kalau
  * dibaca di atas, `next build` akan gagal hanya karena kunci belum diisi, dan
- * build tanpa kredensial adalah keadaan yang sah (halaman /masuk menampilkan
+ * build tanpa kredensial adalah keadaan yang sah (halaman /login menampilkan
  * pesan "belum dikonfigurasi").
  *
  * `tulisCookie` membedakan dua konteks yang memakai fungsi ini:
