@@ -8,7 +8,7 @@ import { supabaseServer } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
   title: "Masuk",
-  description: "Masuk dengan akun email atau Google untuk membuka batas konversi harian NaoVert.",
+  description: "Masuk dengan akun Google untuk membuka batas konversi harian NaoVert.",
   robots: { index: false, follow: false },
 };
 
@@ -164,7 +164,7 @@ export default async function HalamanMasuk({
               >
                 Keluar
               </Link>{" "}
-              lalu masuk dengan email atau Google yang lain.
+              lalu masuk dengan akun Google yang lain.
             </p>
           </section>
         ) : (
@@ -173,7 +173,7 @@ export default async function HalamanMasuk({
               Masuk
             </h2>
             <p className="mt-1.5 text-[13px] leading-relaxed text-tinta-2">
-              Pilih salah satu. Keduanya membuka akun yang sama.
+              Masuk dengan akun Google. Satu klik, tanpa kata sandi.
             </p>
 
             {pesanGalat ? (

@@ -5,10 +5,7 @@ import Script from "next/script";
 import { supabaseBrowser, supabaseSiap } from "@/lib/supabase/browser";
 
 /**
- * Jalur masuk.
- *
- * Email adalah jalur utama: Supabase mengirim tautan sekali pakai lewat
- * provider email yang selalu aktif.
+ * Jalur masuk: Google saja.
  *
  * Google memakai Google Identity Services (GIS), bukan `signInWithOAuth`
  * Supabase. Alasannya konkret: `signInWithOAuth` melompat ke
@@ -21,32 +18,30 @@ import { supabaseBrowser, supabaseSiap } from "@/lib/supabase/browser";
  * Syarat di sisi Google Cloud (sekali, manual): client ID ini harus punya
  * Authorized JavaScript origins untuk setiap alamat situs ini —
  * `https://naovert.sayba.id` dan, untuk uji lokal, `http://localhost:3000`.
- * Authorized redirect URI tidak dipakai jalur ini. Kalau origin belum daftar,
- * tombolnya tetap tampil tapi kliknya gagal, dan pesan galat di bawah sudah
- * menyiapkan kalimatnya.
+ * Authorized redirect URI tidak dipakai jalur ini.
+ *
+ * Catatan kegagalan nyata 2026-12-02: skrip GIS dimuat `afterInteractive`,
+ * sehingga `window.google` belum ada saat efek pertama berjalan. Tanpa
+ * `onLoad`, `siapkan()` tidak pernah dipanggil ulang dan halaman berhenti di
+ * "Menyiapkan tombol Google…". Sekarang ada tiga titik masuk: onLoad, efek
+ * saat skrip sudah terpasang (navigasi klien), dan jajak 200 ms sampai 10
+ * detik sebagai jaring terakhir. Setelah `renderButton`, isi wadah diperiksa;
+ * bila Google menolak (origin belum terdaftar), pesan yang tampil menyebut
+ * sebab yang bisa ditindaklanjuti, bukan layar kosong.
  */
 const GOOGLE_AKTIF = process.env.NEXT_PUBLIC_GOOGLE_AKTIF !== "0";
 
 /**
  * Client ID GIS bersifat publik: nilainya ada di HTML siapa pun yang membuka
  * halaman ini. Yang menjaganya tetap aman adalah daftar origin di Google Cloud,
- * bukan kerahasiaan angkanya. Environment dipakai supaya proyek lain (staging)
- * bisa memakai client ID sendiri tanpa mengubah kode.
+ * bukan kerahasiaan angkanya.
  */
 const CLIENT_ID_PUBLIK =
   "460842408018-1mvaoomemu0aopc62divlpia0fba9e56.apps.googleusercontent.com";
 const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || CLIENT_ID_PUBLIK;
 
-/**
- * Masa berlaku tautan. Supabase memakai 3600 detik sebagai bawaan, dan proyek
- * ini tidak punya supabase/config.toml untuk menimpanya. Kalau nilainya diubah
- * di dashboard Supabase, ubah angka ini juga.
- */
-const MENIT_BERLAKU = 60;
-
 const ALAMAT_GSI = "https://accounts.google.com/gsi/client";
 
-/** Hanya bentuk yang dipakai di file ini; GIS tidak diekspor sebagai tipe. */
 interface TanggapanKredential {
   credential?: string;
 }
@@ -72,6 +67,7 @@ interface GsiId {
       locale?: string;
     },
   ): void;
+  disableAutoSelect?(): void;
 }
 
 declare global {
@@ -103,10 +99,7 @@ async function sha256Hex(teks: string): Promise<string> {
   );
 }
 
-/**
- * Galat Google/Supabase diterjemahkan, tidak pernah ditampilkan mentah.
- * Pesan aslinya berbahasa Inggris dan berisi nama parameter internals.
- */
+/** Galat Google/Supabase diterjemahkan, tidak pernah ditampilkan mentah. */
 function terjemahkanGalat(error: { message?: string }): string {
   const teks = error?.message || "";
   if (/nonce/i.test(teks)) {
@@ -116,12 +109,12 @@ function terjemahkanGalat(error: { message?: string }): string {
     return "Token Google tidak dikenali. Muat ulang halaman, lalu coba lagi.";
   }
   if (/provider|not enabled|forbidden/i.test(teks)) {
-    return "Masuk dengan Google belum diizinkan di server ini. Pakai tautan email dulu.";
+    return "Masuk dengan Google belum diizinkan di server ini. Hubungi sayba.arch@gmail.com.";
   }
   if (/failed to fetch|network|timeout/i.test(teks)) {
     return "Koneksi ke server terputus saat menukar token Google. Coba lagi beberapa saat.";
   }
-  return "Masuk dengan Google gagal. Coba lagi, atau gunakan tautan email di bawah.";
+  return "Masuk dengan Google gagal. Coba lagi; bila tetap gagal, hubungi sayba.arch@gmail.com.";
 }
 
 export default function TombolMasuk({
@@ -131,27 +124,35 @@ export default function TombolMasuk({
   kode?: string;
   adaGalat?: boolean;
 }) {
-  const [sibuk, setSibuk] = useState<"email" | "google" | null>(null);
-  const [email, setEmail] = useState("");
+  const [sibuk, setSibuk] = useState(false);
   const [galat, setGalat] = useState<string | null>(null);
-  const [terkirim, setTerkirim] = useState<string | null>(null);
   const [tombolSiap, setTombolSiap] = useState(false);
-  const isianEmail = useRef<HTMLInputElement>(null);
   const wadahGoogle = useRef<HTMLDivElement>(null);
   /** Nonce mentah; hash-nya yang dikirim ke Google. */
   const nonceRef = useRef<string | null>(null);
   const siapRef = useRef(false);
 
-  // Satu nonce per kunjungan halaman. Nonce baru dipakai untuk klik berikutnya
-  // hanya bila halaman dimuat ulang — sama seperti perilaku GIS yang baku.
   if (!nonceRef.current) nonceRef.current = buatNonce();
 
-  // Skrip GIS dimuat lewat next/script. `initialize` hanya boleh dipanggil
-  // setelah objek `window.google` ada, jadi titik masuknya ada dua: `onLoad`
-  // untuk kunjungan pertama, dan efek di bawah untuk navigasi klien kembali ke
-  // halaman ini, saat skripnya sudah terpasang dan `onLoad` tidak berbunyi lagi.
+  // Tiga titik masuk, karena skrip GIS dimuat setelah komponen ini mount:
+  // (1) onLoad pada <Script>, (2) efek ini untuk navigasi klien, (3) jajak.
   useEffect(() => {
-    if (window.google?.accounts?.id) void siapkan();
+    if (!GOOGLE_AKTIF) return;
+    void siapkan();
+    const mulai = Date.now();
+    const jaring = window.setInterval(() => {
+      if (siapRef.current || Date.now() - mulai > 10_000) {
+        window.clearInterval(jaring);
+        if (!siapRef.current) {
+          setGalat(
+            "Tombol Google tidak bisa dimuat. Periksa koneksi, muat ulang halaman; bila tetap, hubungi sayba.arch@gmail.com.",
+          );
+        }
+        return;
+      }
+      if (window.google?.accounts?.id) void siapkan();
+    }, 200);
+    return () => window.clearInterval(jaring);
   }, []);
 
   async function siapkan() {
@@ -167,31 +168,64 @@ export default function TombolMasuk({
       hash = await sha256Hex(nonceMentah);
     } catch {
       // crypto.subtle hanya hilang di konteks non-aman (http tanpa tls).
-      setGalat("Masuk dengan Google butuh halaman ber-HTTPS. Pakai tautan email.");
+      setGalat("Masuk dengan Google butuh halaman ber-HTTPS.");
+      siapRef.current = false;
       return;
     }
 
-    gsi.initialize({
-      client_id: GOOGLE_CLIENT_ID,
-      nonce: hash,
-      callback: (respon) => void terimaKredential(respon),
-    });
+    try {
+      gsi.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        nonce: hash,
+        callback: (respon) => void terimaKredential(respon),
+      });
 
-    // Tombol dirender setelah initialize: Google yang menggambar antarmuka
-    // resmi, jadi tidak ada layar "continue to <host>" yang kita bikin sendiri.
-    // `prompt()` sengaja tidak dipanggil — jendela pemilihan akun hanya boleh
-    // terbuka atas satu klik eksplisit.
-    gsi.renderButton(wadah, {
-      type: "standard",
-      theme: "filled_black",
-      size: "large",
-      shape: "pill",
-      text: "continue_with",
-      logo_alignment: "left",
-      locale: "id",
-      width: Math.min(400, wadah.clientWidth || 320),
-    });
-    setTombolSiap(true);
+      // Tombol dirender ke node yang dibuat manual, BUKAN ke wadah milik React.
+      // `renderButton` mengganti seluruh isi elemennya; bila elemen itu juga
+      // dikelola React (mis. berisi placeholder), React kemudian mencoba
+      // menghapus node yang sudah lenyap dan melempar `removeChild` →
+      // halaman blank. Node ini tidak pernah ada di JSX, jadi React tidak
+      // menyentuhnya.
+      const slot = document.createElement("div");
+      slot.setAttribute("data-gsi", "1");
+      slot.className = "flex w-full justify-center";
+      wadah.replaceChildren(slot);
+
+      // Tombol dirender setelah initialize: Google yang menggambar antarmuka
+      // resmi, jadi tidak ada layar "continue to <host>" yang kita bikin sendiri.
+      // `prompt()` sengaja tidak dipanggil — jendela pemilihan akun hanya boleh
+      // terbuka atas satu klik eksplisit.
+      gsi.renderButton(slot, {
+        type: "standard",
+        theme: "filled_black",
+        size: "large",
+        shape: "pill",
+        text: "continue_with",
+        logo_alignment: "left",
+        locale: "id",
+        width: Math.min(400, wadah.clientWidth || 320),
+      });
+    } catch {
+      setGalat(
+        "Tombol Google gagal dipasang di alamat ini. Hubungi sayba.arch@gmail.com.",
+      );
+      siapRef.current = false;
+      return;
+    }
+
+    // renderButton tidak melempar galat saat origin ditolak; slot-nya hanya
+    // tetap kosong. Diperiksa supaya pengguna tidak menatap ruang hampa.
+    window.setTimeout(() => {
+      const terisi = Boolean(wadah.querySelector('[data-gsi] > *'));
+      if (terisi) {
+        setTombolSiap(true);
+      } else {
+        setGalat(
+          "Google menolak alamat situs ini. Pemilik situs perlu mendaftarkan https://naovert.sayba.id di Authorized JavaScript origins Google Cloud.",
+        );
+        siapRef.current = false;
+      }
+    }, 1200);
   }
 
   /**
@@ -207,14 +241,13 @@ export default function TombolMasuk({
       setGalat("Google tidak mengirim token. Muat ulang halaman, lalu klik lagi.");
       return;
     }
-    setSibuk("google");
+    setSibuk(true);
     setGalat(null);
-    setTerkirim(null);
 
     const sb = supabaseBrowser();
     if (!sb) {
-      setGalat("Klien Supabase tidak bisa dibuat.");
-      setSibuk(null);
+      setGalat("Klien sesi tidak bisa dibuat. Muat ulang halaman.");
+      setSibuk(false);
       return;
     }
 
@@ -225,7 +258,8 @@ export default function TombolMasuk({
     });
     if (error) {
       setGalat(terjemahkanGalat(error));
-      setSibuk(null);
+      setSibuk(false);
+      // Nonce hanya boleh dipakai sekali; minta halaman memuat nonce baru.
       return;
     }
 
@@ -235,7 +269,7 @@ export default function TombolMasuk({
         setGalat(
           "Anda sudah masuk, tapi kode di aplikasi desktop tidak dikenali. Tutup jendela masuk di aplikasi, lalu minta kode baru.",
         );
-        setSibuk(null);
+        setSibuk(false);
         return;
       }
       window.location.assign("/account?terhubung=1");
@@ -261,160 +295,77 @@ export default function TombolMasuk({
     }
   }
 
-  /**
-   * Aplikasi desktop mengirim kode pairing di `?kode=`. Cookie ini dibaca
-   * `/auth/callback` setelah sesi terbentuk, lalu dipasangkan ke profil. Tanpa
-   * kode, tidak ada cookie yang ditulis.
-   */
-  function tulisPair() {
-    if (!kode) return;
-    document.cookie = `naovert_pair=${encodeURIComponent(kode)}; path=/; max-age=600; samesite=lax`;
-  }
-
-  async function kirimTautan(e: React.FormEvent) {
-    e.preventDefault();
-    const alamat = email.trim();
-    if (!alamat) {
-      setGalat("Isi alamat email lebih dulu.");
-      return;
-    }
-    setSibuk("email");
-    setGalat(null);
-    setTerkirim(null);
-
-    const sb = supabaseBrowser();
-    if (!sb) {
-      setGalat("Klien Supabase tidak bisa dibuat.");
-      setSibuk(null);
-      return;
-    }
-
-    tulisPair();
-
-    const { error } = await sb.auth.signInWithOtp({
-      email: alamat,
-      options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
-    });
-
-    if (error) {
-      const terlaluSering =
-        error.status === 429 || /rate limit|too many/i.test(error.message);
-      setGalat(
-        terlaluSering
-          ? "Terlalu banyak percobaan. Tunggu beberapa menit."
-          : `Tautan gagal dikirim: ${error.message}`,
-      );
-      setSibuk(null);
-      return;
-    }
-
-    setTerkirim(alamat);
-    setSibuk(null);
-  }
-
   if (!supabaseSiap) {
     return (
-      <div className="rounded-2xl border border-tembaga/30 bg-sorot px-5 py-4 text-[13px] leading-relaxed text-tinta-2">
-        <b className="text-tinta">Supabase belum dikonfigurasi.</b> Isi{" "}
-        <code className="rounded bg-panel-3 px-1.5 py-0.5 text-[12px]">
-          NEXT_PUBLIC_SUPABASE_URL
-        </code>{" "}
-        dan{" "}
-        <code className="rounded bg-panel-3 px-1.5 py-0.5 text-[12px]">
-          NEXT_PUBLIC_SUPABASE_ANON_KEY
-        </code>{" "}
-        di <code className="rounded bg-panel-3 px-1.5 py-0.5 text-[12px]">.env.local</code>,
-        lalu jalankan ulang server.
+      <div className="border-l-2 border-tembaga bg-sorot/60 px-4 py-3 text-[13px] leading-relaxed text-tinta-2">
+        Server sesi belum dikonfigurasi. Hubungi sayba.arch@gmail.com.
+      </div>
+    );
+  }
+
+  if (!GOOGLE_AKTIF) {
+    return (
+      <div className="border-l-2 border-tembaga bg-sorot/60 px-4 py-3 text-[13px] leading-relaxed text-tinta-2">
+        Masuk dengan Google sedang dimatikan. Hubungi sayba.arch@gmail.com.
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      {GOOGLE_AKTIF ? (
-        <div className="space-y-4">
-          <Script src={ALAMAT_GSI} strategy="afterInteractive" />
-          <div
-            ref={wadahGoogle}
-            role="group"
-            aria-label="Masuk dengan akun Google"
-            className="flex min-h-[44px] w-full items-center justify-center"
-          >
-            {!tombolSiap ? (
-              <span className="text-[12px] text-tinta-3">Menyiapkan tombol Google…</span>
-            ) : null}
-          </div>
-          <p className="flex items-center gap-3 text-[11.5px] uppercase tracking-[0.12em] text-tinta-3">
-            <span className="h-px flex-1 bg-garis" aria-hidden="true" />
-            atau
-            <span className="h-px flex-1 bg-garis" aria-hidden="true" />
-          </p>
-        </div>
+    <div className="space-y-4">
+      <Script
+        src={ALAMAT_GSI}
+        strategy="afterInteractive"
+        onLoad={() => void siapkan()}
+        onReady={() => void siapkan()}
+        onError={() =>
+          setGalat(
+            "Skrip Google gagal dimuat. Periksa koneksi, lalu muat ulang halaman.",
+          )
+        }
+      />
+
+      {/*
+       * Wadah ini tidak boleh punya anak dari React: `renderButton` mengganti
+       * isinya, dan placeholder anak-React di dalamnya menyebabkan crash
+       * `removeChild` saat hidrasi. Placeholder ditaruh sebagai saudara.
+       */}
+      <div
+        ref={wadahGoogle}
+        role="group"
+        aria-label="Masuk dengan akun Google"
+        className="flex min-h-[44px] w-full items-center justify-center"
+      />
+
+      {!tombolSiap && !galat ? (
+        <p className="text-center text-[12px] text-tinta-3">Menyiapkan tombol Google…</p>
       ) : null}
 
-      <form onSubmit={kirimTautan} className="space-y-3">
-        <label
-          htmlFor="email-masuk"
-          className="block text-[12px] font-semibold text-tinta-2"
-        >
-          Alamat email
-        </label>
-        <input
-          id="email-masuk"
-          ref={isianEmail}
-          type="email"
-          inputMode="email"
-          autoComplete="email"
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="nama@contoh.com"
-          className="h-12 w-full rounded-xl border border-garis bg-timbul px-4 text-[14px] text-tinta placeholder:text-tinta-3 focus:border-tembaga"
-        />
-        <button
-          type="submit"
-          className="tombol w-full"
-          disabled={sibuk !== null}
-        >
-          {sibuk === "email" ? "Mengirim…" : "Kirim tautan masuk"}
-        </button>
-        <p className="text-[12px] leading-relaxed text-tinta-3">
-          Kami kirim tautan sekali pakai. Tidak ada kata sandi.
+      {sibuk ? (
+        <p role="status" className="text-center text-[12.5px] text-tinta-2">
+          Menyelesaikan masuk…
         </p>
-      </form>
-
-      {adaGalat ? (
-        <button
-          type="button"
-          className="tombol tombol-garis w-full"
-          onClick={() => isianEmail.current?.focus()}
-        >
-          Kirim tautan baru
-        </button>
       ) : null}
 
-      {terkirim ? (
-        <p role="status" className="text-[13px] leading-relaxed text-tinta-2">
-          Tautan masuk sudah dikirim ke {terkirim}. Periksa kotak masuk dan folder
-          spam. Tautan berlaku {MENIT_BERLAKU} menit dan hanya bisa dipakai sekali.
+      {adaGalat && !galat ? (
+        <p className="text-[12.5px] leading-relaxed text-tinta-3">
+          Percobaan sebelumnya gagal. Klik tombol Google sekali lagi.
         </p>
       ) : null}
 
       {galat ? (
-        <div
+        <p
           role="alert"
           className="border-l-2 border-tembaga bg-sorot/60 px-4 py-3 text-[12.5px] leading-relaxed text-tinta-2"
         >
-          {galat}{" "}
-          <a
-            href="/account"
-            className="text-tembaga underline underline-offset-4 hover:text-tinta"
-          >
-            Buka akun
-          </a>
-          .
-        </div>
+          {galat}
+        </p>
       ) : null}
+
+      <p className="text-[11.5px] leading-relaxed text-tinta-3">
+        NaoVert hanya memakai email Google untuk mengenali akun. Tidak ada
+        kata sandi, tidak ada akses ke kontak atau Drive.
+      </p>
     </div>
   );
 }
