@@ -1,11 +1,11 @@
 {
-  "version": "1.0.1",
-  "notes": "URL Inggris, login Google di domain sendiri, panel admin terpisah.",
-  "pub_date": "2026-12-01T17:40:51.774Z",
+  "version": "1.1.0",
+  "notes": "Kaca tetap transparan saat jendela tidak fokus (acrylic legacy), rail bergaya Arus dengan label kelompok, panel NSIS bermerek, URL Inggris.",
+  "pub_date": "2026-12-01T18:32:11.600Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRdUdzcmIrRlJRc0hjWVpRTzJSOGNWcCt0aUZCckNxaUhRSG9FaWtLVDVWRmZBTThWNVBqVTc5VmN5NHFZVXcvcllpTEVZODlnQVYzTEUxck9Ea000MEFjaG5oMjR3TFFZPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MTQ2ODI5CWZpbGU6TmFvVmVydF8xLjAuMV94NjQtc2V0dXAuZXhlCXZlcnNpb246MS4wLjEKSW1qaW5qRU9DOHBXZk1DaXJ6elY2SUttQ095NjIzKy9uMk85c1dDVGFKVUpuWE5LMWltQ2NzeUJmUkw5RXU2Z1NPb3RNMEZKVUdGSmJJb2JRTTgvRGc9PQo=",
-      "url": "https://naovert.sayba.id/unduh/NaoVert_1.0.1_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRdUdzcmIrRlJRc0NWd21PZE5jM2gyVStxc2xYd1lKTFZ5QVRuM0lTSlh2SkdMRytyaHU5d0VwenJYV0RTMTBJOUsrb1kwL2xnOFZNRUFQZGFrMDU0U3huaG50UlpkMmdNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MTQ5OTIyCWZpbGU6TmFvVmVydF8xLjEuMF94NjQtc2V0dXAuZXhlCXZlcnNpb246MS4xLjAKeURTWkFIcitlTFRwV1VwUVFrUkg2NmFVb3Jsakt2RW5wcHB4K01XbUhXR1BabHJ2Rmd4N1h1ZnpEb1lFd1h1RDdFRUd3eTZkUURMZncvYkhXS25FRFE9PQo=",
+      "url": "https://naovert.sayba.id/unduh/NaoVert_1.1.0_x64-setup.exe"
     }
   }
 }

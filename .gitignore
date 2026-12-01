@@ -54,3 +54,7 @@ client_secret_*.json
 # Kredensial OAuth Google (client_secret). Jangan pernah masuk repositori.
 secret.json
 client_secret_*.json
+
+# Pemasang tidak di-commit mulai 1.1 (keputusan W-Q6): berkas besar,
+# dan unggahan deploy membacanya dari disk. Nama unik per rilis.
+public/unduh/*.exe
