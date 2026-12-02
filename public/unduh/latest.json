@@ -1,11 +1,11 @@
 {
-  "version": "1.1.2",
-  "notes": "Tanpa kapsul: hitungan dan chip jadi teks datar; antrean di dasar rail; pencarian datar dengan Ctrl F.",
-  "pub_date": "2026-12-01T19:33:25.216Z",
+  "version": "1.1.3",
+  "notes": "Logo pemasang digambar dari path V asli aplikasi (kiri kertas, kanan clay).",
+  "pub_date": "2026-12-02T16:24:18.780Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRdUdzcmIrRlJRc0Fad2xGa3kzRDdZV1ZvM1FBNG9VUzY0amlua204NUluNzNibGlsc0E3dyswQkdQOWhOaTN0ZXBqd1FISnR6OElQZk5tWHdkeDIxL29SUTdsZUxQbndrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MTUzNTk4CWZpbGU6TmFvVmVydF8xLjEuMl94NjQtc2V0dXAuZXhlCXZlcnNpb246MS4xLjIKZWRNQUlDdUI2UHRJT2lDK1lxTkFiMm9Id2p1UW53azFwRDhSeWJVSGEwc3J4R0NLeEw0Ymk4dEtYNTNhaVBETXBZeTljYytpMmx3aDc0a3dkY0lKQnc9PQo=",
-      "url": "https://naovert.sayba.id/unduh/NaoVert_1.1.2_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRdUdzcmIrRlJRc0t6KytGa0U5TEcrRUoxazNlQzZhNWdlZnJyT09mSnZQdDRvOWJHV3c5anpQMHdPRk5reExuZ3dheTkzTkM1czN3TS93Zi84VTBLc0J1c0U1RTZTT1FFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MjI4NjUxCWZpbGU6TmFvVmVydF8xLjEuM194NjQtc2V0dXAuZXhlCXZlcnNpb246MS4xLjMKZHZkL2wyc0EyV2laTGRDdnoxdkdhN3Q3ZWVJYVFRWDg1SjVvZGVpRWpMYS9BRWhCQTl1NDNoVmVycERUVDlTN2hTb2lsc0JPSDVTYU8wV1ZXZWJVREE9PQo=",
+      "url": "https://naovert.sayba.id/unduh/NaoVert_1.1.3_x64-setup.exe"
     }
   }
 }

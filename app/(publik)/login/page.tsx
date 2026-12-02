@@ -88,7 +88,7 @@ export default async function HalamanMasuk({
        * bukan kotak.
        */}
       <div className="mx-auto max-w-[560px]">
-        <p className="label">NaoVert 1.1.2</p>
+        <p className="label">NaoVert 1.1.3</p>
 
         <h1 className="mt-3 text-[32px] font-semibold leading-[1.1] tracking-[-0.03em] md:text-[40px]">
           Satu akun,
